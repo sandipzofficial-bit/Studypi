@@ -1,0 +1,3198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f1229" />
+  <title>Studyπ — Smart Study, Live Classes &amp; Tests</title>
+
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS — iOS LIQUID GLASS & ANDROID 10+ 60FPS LITE MODE
+       ========================================================================= */
+    :root {
+      --bg-base: #eef2fa;
+      --mesh-1: rgba(79, 70, 229, 0.14);
+      --mesh-2: rgba(6, 182, 212, 0.13);
+      --mesh-3: rgba(139, 92, 246, 0.11);
+
+      --glass-bg: rgba(255, 255, 255, 0.80);
+      --glass-strong: rgba(255, 255, 255, 0.95);
+      --glass-input: rgba(15, 23, 42, 0.055);
+      --glass-border: rgba(255, 255, 255, 0.94);
+      --glass-border-outer: rgba(15, 23, 42, 0.08);
+      --glass-shadow: 0 10px 28px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+      --dock-shadow: 0 14px 36px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+
+      --hero-bg: linear-gradient(155deg, #0f1229 0%, #1e1b4b 55%, #16244d 100%);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-tertiary: #64748b;
+
+      --accent: #4f46e5;
+      --accent-2: #06b6d4;
+      --accent-soft: rgba(79, 70, 229, 0.12);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.14);
+
+      --blur: 18px;
+      --r-card: 22px;
+      --r-btn: 14px;
+    }
+
+    .dark {
+      --bg-base: #060913;
+      --mesh-1: rgba(79, 70, 229, 0.18);
+      --mesh-2: rgba(6, 182, 212, 0.14);
+      --mesh-3: rgba(139, 92, 246, 0.14);
+
+      --glass-bg: rgba(18, 24, 42, 0.80);
+      --glass-strong: rgba(14, 19, 34, 0.97);
+      --glass-input: rgba(255, 255, 255, 0.08);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-border-outer: rgba(255, 255, 255, 0.08);
+      --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      --dock-shadow: 0 16px 40px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-tertiary: #94a3b8;
+    }
+
+    /* Android 10+ 60fps Smooth / Lite Mode */
+    .lite-mode {
+      --glass-bg: rgba(255, 255, 255, 0.99);
+      --glass-strong: rgba(255, 255, 255, 1);
+    }
+    .dark.lite-mode {
+      --glass-bg: rgba(16, 21, 36, 0.99);
+      --glass-strong: rgba(12, 16, 28, 1);
+    }
+    .lite-mode .glass-card,
+    .lite-mode .glass-dock,
+    .lite-mode .bottom-sheet,
+    .lite-mode .sheet-backdrop,
+    .lite-mode .ios-toast,
+    .lite-mode .resume-bar,
+    .lite-mode .search-dropdown,
+    .lite-mode .side-drawer,
+    .lite-mode .player-controls-overlay {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
+    /* =========================================================================
+       2. RESET & MOBILE-FIRST APP FRAME (360px - 480px OPTIMAL)
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    html {
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
+      font-size: 16px;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { border: none; background: none; cursor: pointer; padding: 0; }
+    a { text-decoration: none; color: inherit; }
+    .hidden { display: none !important; }
+
+    .liquid-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      transform: translate3d(0, 0, 0);
+      background:
+        radial-gradient(circle at 10% 8%, var(--mesh-1) 0%, transparent 46%),
+        radial-gradient(circle at 90% 28%, var(--mesh-2) 0%, transparent 46%),
+        radial-gradient(circle at 22% 92%, var(--mesh-3) 0%, transparent 46%);
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(134px + env(safe-area-inset-bottom, 0px));
+      position: relative;
+    }
+
+    @media (min-width: 500px) {
+      .app-shell {
+        border-left: 1px solid var(--glass-border-outer);
+        border-right: 1px solid var(--glass-border-outer);
+        box-shadow: 0 0 70px rgba(15, 23, 42, 0.08);
+      }
+    }
+
+    /* =========================================================================
+       3. GLASS SURFACES, STICKY HEADER, DRAWER & FLOATING DOCK
+       ========================================================================= */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--blur)) saturate(180%);
+      -webkit-backdrop-filter: blur(var(--blur)) saturate(180%);
+      border-radius: var(--r-card);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      contain: layout style;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .pw-hero-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--hero-bg);
+      color: #ffffff;
+      padding: 12px 14px 14px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.24);
+    }
+
+    .goal-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 11px;
+      font-weight: 800;
+      color: #ffffff;
+      max-width: 145px;
+    }
+
+    .search-wrap { position: relative; margin-top: 10px; }
+    .search-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      color: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.98);
+      border-radius: 14px;
+      padding: 10px 14px 10px 38px;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+    }
+    .search-input::placeholder { color: #64748b; }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #64748b;
+      pointer-events: none;
+      display: flex;
+    }
+    .search-dropdown {
+      position: absolute;
+      left: 0; right: 0;
+      top: calc(100% + 6px);
+      background: var(--glass-strong);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.25);
+      max-height: 290px;
+      overflow-y: auto;
+      z-index: 65;
+      padding: 8px;
+      color: var(--text-primary);
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 14px 14px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    /* Slide-Out Navigation Drawer */
+    .drawer-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.54);
+      z-index: 85; opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .side-drawer {
+      position: fixed; top: 0; bottom: 0; left: 0;
+      width: 285px; max-width: 82vw;
+      background: var(--glass-strong);
+      backdrop-filter: blur(24px) saturate(190%);
+      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      border-right: 1px solid var(--glass-border);
+      z-index: 88;
+      transform: translate3d(-105%, 0, 0);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      padding: 20px 16px;
+      display: flex; flex-direction: column; gap: 12px;
+      overflow-y: auto;
+    }
+    .side-drawer.open { transform: translate3d(0, 0, 0); }
+
+    /* Sticky Floating Resume Watching Mini-Bar */
+    .resume-bar {
+      position: fixed;
+      left: 50%;
+      transform: translate3d(-50%, 0, 0);
+      bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+      width: calc(100% - 24px);
+      max-width: 456px;
+      z-index: 48;
+      background: rgba(254, 249, 195, 0.95);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border: 1px solid rgba(250, 204, 21, 0.6);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
+      border-radius: 18px;
+      padding: 8px 11px;
+      display: flex; align-items: center; gap: 10px;
+      color: #1e293b;
+    }
+    .dark .resume-bar {
+      background: rgba(26, 32, 56, 0.95);
+      border-color: rgba(250, 204, 21, 0.35);
+      color: #f8fafc;
+    }
+
+    /* Floating Bottom Dock */
+    .dock-wrap {
+      position: fixed;
+      left: 0; right: 0;
+      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      z-index: 50;
+      padding: 0 10px;
+      pointer-events: none;
+    }
+    .glass-dock {
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 6px 4px;
+      display: flex; align-items: center; justify-content: space-around;
+      background: var(--glass-strong);
+      backdrop-filter: blur(var(--blur)) saturate(190%);
+      -webkit-backdrop-filter: blur(var(--blur)) saturate(190%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--dock-shadow);
+      border-radius: 26px;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0);
+    }
+    .dock-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      flex: 1; padding: 3px 2px; color: var(--text-tertiary); position: relative;
+      transition: transform 0.14s ease, color 0.15s ease;
+    }
+    .dock-btn:active { transform: scale(0.90); }
+    .dock-btn.active { color: var(--accent); }
+    .dock-icon-wrap {
+      width: 34px; height: 28px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center; position: relative;
+    }
+    .dock-btn.active .dock-icon-wrap { background: var(--accent-soft); }
+    .dock-label { font-size: 9.5px; font-weight: 800; margin-top: 2px; white-space: nowrap; }
+    .dock-new-pill {
+      position: absolute; top: -6px; right: -10px;
+      background: linear-gradient(135deg, #4f46e5, #06b6d4);
+      color: #ffffff; font-size: 7.5px; font-weight: 900;
+      padding: 1.5px 5px; border-radius: 999px;
+    }
+
+    /* =========================================================================
+       4. 8-ITEM QUICK ACTION GRID, CAROUSEL & THUMBNAILS
+       ========================================================================= */
+    .qa-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 6px; }
+    .qa-item { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; position: relative; }
+    .qa-icon-box { width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; position: relative; box-shadow: 0 8px 18px rgba(15, 23, 42, 0.10); }
+    .qa-pill {
+      position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
+      font-size: 8px; font-weight: 900; padding: 2px 6px; border-radius: 999px;
+      color: #ffffff; letter-spacing: 0.03em; white-space: nowrap; z-index: 2;
+    }
+    .qa-label { font-size: 10.5px; font-weight: 700; color: var(--text-primary); line-height: 1.2; }
+
+    .hero-carousel {
+      display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+      gap: 12px; scrollbar-width: none; border-radius: 22px;
+      scroll-behavior: smooth;
+    }
+    .hero-carousel::-webkit-scrollbar { display: none; }
+    .hero-slide {
+      min-width: 100%; scroll-snap-align: center; border-radius: 22px;
+      padding: 18px 16px; color: #ffffff; position: relative; overflow: hidden;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+    }
+    .carousel-dots { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+    .c-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--text-tertiary); opacity: 0.35; transition: all 0.2s ease; }
+    .c-dot.active { width: 18px; opacity: 1; background: var(--accent); }
+
+    .lec-thumb-wrap {
+      width: 96px; height: 58px; border-radius: 12px; overflow: hidden;
+      position: relative; flex-shrink: 0; background: linear-gradient(135deg, #1e1b4b, #4f46e5);
+    }
+    .lec-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .lec-play-badge {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: rgba(15, 23, 42, 0.28); color: #ffffff; font-size: 16px;
+    }
+
+    /* =========================================================================
+       5. UI PRIMITIVES & UTILITIES
+       ========================================================================= */
+    .tap { transition: transform 0.13s ease, opacity 0.13s ease; }
+    .tap:active { transform: scale(0.96); opacity: 0.88; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #4f46e5, #06b6d4);
+      color: #ffffff; font-weight: 800; border-radius: var(--r-btn);
+      padding: 11px 16px; font-size: 13px; display: inline-flex;
+      align-items: center; justify-content: center; gap: 6px;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28);
+    }
+    .btn-primary:disabled { opacity: 0.55; pointer-events: none; }
+    .btn-green { background: linear-gradient(135deg, #059669, #10b981); color: #fff; font-weight: 800; border-radius: var(--r-btn); padding: 11px 15px; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-red { background: linear-gradient(135deg, #dc2626, #ef4444); color: #fff; font-weight: 800; border-radius: var(--r-btn); padding: 10px 14px; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-dark { background: #0f172a; color: #fff; font-weight: 800; border-radius: 12px; padding: 8px 13px; font-size: 12px; }
+    .btn-soft { background: var(--glass-input); color: var(--text-primary); font-weight: 700; border-radius: var(--r-btn); padding: 9px 14px; font-size: 12.5px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+    .btn-accent-soft { background: var(--accent-soft); color: var(--accent); font-weight: 800; border-radius: 12px; padding: 8px 12px; font-size: 12px; display: inline-flex; align-items: center; gap: 5px; }
+    .btn-green-soft { background: var(--green-soft); color: var(--green); font-weight: 800; border-radius: 12px; padding: 8px 12px; font-size: 12px; display: inline-flex; align-items: center; gap: 5px; }
+    .btn-red-soft { background: var(--red-soft); color: var(--red); font-weight: 800; border-radius: 12px; padding: 8px 12px; font-size: 12px; display: inline-flex; align-items: center; gap: 5px; }
+    .btn-amber-soft { background: var(--amber-soft); color: #b45309; font-weight: 800; border-radius: 12px; padding: 8px 12px; font-size: 12px; display: inline-flex; align-items: center; gap: 5px; }
+    .dark .btn-amber-soft { color: #fbbf24; }
+    .btn-sm { padding: 6px 11px; font-size: 11.5px; border-radius: 999px; }
+    .btn-icon { width: 34px; height: 34px; border-radius: 50%; background: var(--glass-input); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    .input-field {
+      width: 100%; background: var(--glass-input); border: 1px solid transparent;
+      border-radius: 13px; padding: 11px 13px; font-size: 13.5px; font-weight: 600;
+      color: var(--text-primary); outline: none;
+    }
+    .input-field:focus { border-color: var(--accent); background: var(--glass-strong); }
+    .field-label { display: block; font-size: 11.5px; font-weight: 800; color: var(--text-secondary); margin-bottom: 5px; }
+
+    .pass-wrap { position: relative; display: flex; align-items: center; }
+    .pass-wrap .input-field { padding-right: 58px; }
+    .pass-toggle { position: absolute; right: 10px; font-size: 11.5px; font-weight: 800; color: var(--accent); padding: 4px 6px; }
+
+    .auth-alert { padding: 10px 12px; border-radius: 13px; font-size: 12px; font-weight: 700; line-height: 1.4; }
+    .auth-alert.err { background: var(--red-soft); color: var(--red); }
+    .auth-alert.ok { background: var(--green-soft); color: var(--green); }
+
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 800; }
+    .badge-accent { background: var(--accent-soft); color: var(--accent); }
+    .badge-green { background: var(--green-soft); color: var(--green); }
+    .badge-red { background: var(--red-soft); color: var(--red); }
+    .badge-amber { background: var(--amber-soft); color: #b45309; }
+    .dark .badge-amber { color: #fbbf24; }
+    .badge-purple { background: var(--purple-soft); color: var(--purple); }
+    .badge-muted { background: var(--glass-input); color: var(--text-secondary); }
+
+    .pulse-red { width: 7px; height: 7px; border-radius: 50%; background: #ef4444; display: inline-block; animation: pulseRed 1.5s infinite; }
+    @keyframes pulseRed {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75); }
+      70% { box-shadow: 0 0 0 7px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .segmented { background: var(--glass-input); border-radius: 14px; padding: 4px; display: flex; gap: 4px; border: 1px solid var(--glass-border-outer); }
+    .seg-btn { flex: 1; padding: 8px 6px; font-size: 11.5px; font-weight: 800; border-radius: 10px; color: var(--text-secondary); text-align: center; white-space: nowrap; }
+    .seg-btn.active { background: var(--glass-strong); color: var(--text-primary); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
+
+    .pill-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .pill-row::-webkit-scrollbar { display: none; }
+    .pill-btn { flex-shrink: 0; padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--text-primary); }
+    .pill-btn.active { background: linear-gradient(135deg, #4f46e5, #06b6d4); color: #ffffff; border-color: transparent; }
+    .pill-btn.marked { background: var(--purple-soft); color: var(--purple); border-color: var(--purple); }
+    .pill-btn.answered { background: var(--green-soft); color: var(--green); border-color: var(--green); }
+
+    .ios-switch { position: relative; width: 48px; height: 28px; border-radius: 999px; background: rgba(120, 120, 128, 0.34); transition: background-color 0.2s ease; cursor: pointer; flex-shrink: 0; }
+    .ios-switch.active { background: #34c759; }
+    .ios-switch-thumb { position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%; background: #ffffff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22); transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .ios-switch.active .ios-switch-thumb { transform: translateX(20px); }
+
+    .prog-track { width: 100%; height: 6px; border-radius: 999px; background: var(--glass-input); overflow: hidden; }
+    .prog-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #4f46e5, #10b981); transition: width 0.25s ease; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .flex-row { display: flex; align-items: center; gap: 8px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 8px; }
+    .stack-md { display: flex; flex-direction: column; gap: 12px; }
+    .p-card { padding: 15px; }
+    .p-card-sm { padding: 12px; }
+    .truncate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .text-xxs { font-size: 11px; }
+    .text-xs { font-size: 12px; }
+    .text-sm { font-size: 13.5px; }
+    .text-lg { font-size: 17px; }
+    .text-xl { font-size: 22px; }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+    .text-muted { color: var(--text-secondary); }
+    .text-faint { color: var(--text-tertiary); }
+    .text-accent { color: var(--accent); }
+    .text-green { color: var(--green); }
+    .text-red { color: var(--red); }
+    .w-full { width: 100%; }
+    .text-center { text-align: center; }
+
+    .settings-row { width: 100%; padding: 13px 15px; display: flex; align-items: center; justify-content: space-between; text-align: left; border-bottom: 1px solid var(--glass-border-outer); }
+    .settings-row:last-child { border-bottom: none; }
+
+    .theme-indigo { background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 55%, #06b6d4 100%); }
+    .theme-purple { background: linear-gradient(135deg, #3b0764 0%, #7e22ce 55%, #ec4899 100%); }
+    .theme-emerald { background: linear-gradient(135deg, #064e3b 0%, #059669 55%, #10b981 100%); }
+    .theme-amber { background: linear-gradient(135deg, #78350f 0%, #d97706 55%, #f59e0b 100%); }
+
+    /* =========================================================================
+       6. DISTRACTION-FREE CUSTOM VIDEO PLAYER (YOUTUBE & DIRECT MP4)
+       ========================================================================= */
+    .player-overlay {
+      position: fixed; inset: 0; z-index: 80;
+      background: var(--bg-base);
+      display: flex; flex-direction: column;
+      overflow-y: auto; -webkit-overflow-scrolling: touch;
+    }
+
+    .player-outer-wrapper {
+      background: #000000;
+      flex-shrink: 0;
+      display: flex; flex-direction: column;
+    }
+    .player-outer-wrapper:fullscreen {
+      width: 100vw; height: 100vh;
+      justify-content: center; background: #000000;
+    }
+    .player-outer-wrapper:fullscreen .player-stage {
+      flex: 1; aspect-ratio: auto; height: 100%;
+    }
+
+    .player-stage {
+      position: relative; width: 100%; aspect-ratio: 16 / 9;
+      background: #000000; overflow: hidden;
+    }
+
+    /* 1.22x overscan crops YouTube top title/share bar & corner logo */
+    #yt-player-mount {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      transform: scale(1.22); transform-origin: center center;
+      pointer-events: none;
+    }
+    #yt-player-mount.standard-mode {
+      transform: none; pointer-events: auto;
+    }
+    #yt-player-mount iframe { width: 100%; height: 100%; border: none; }
+
+    #mp4-player-el {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: contain; background: #000;
+    }
+
+    .player-shield { position: absolute; inset: 0; z-index: 15; cursor: pointer; }
+    .player-shield.pass-through { pointer-events: none; }
+
+    .yt-top-mask {
+      position: absolute; top: 0; left: 0; right: 0; height: 42px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 100%);
+      z-index: 16; pointer-events: none;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px; color: #ffffff;
+    }
+    .yt-bottom-mask {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 44px;
+      background: linear-gradient(0deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0) 100%);
+      z-index: 16; pointer-events: none;
+    }
+
+    .player-watermark {
+      position: absolute; z-index: 17; pointer-events: none;
+      font-size: 11px; font-weight: 800; color: rgba(255, 255, 255, 0.26);
+      white-space: nowrap; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+      animation: floatWM 14s ease-in-out infinite alternate;
+    }
+    @keyframes floatWM {
+      0% { top: 22%; left: 14%; }
+      50% { top: 56%; left: 46%; }
+      100% { top: 30%; left: 56%; }
+    }
+
+    .skip-ripple {
+      position: absolute; top: 50%; transform: translateY(-50%); z-index: 18;
+      background: rgba(15, 23, 42, 0.82); color: #fff; padding: 10px 16px;
+      border-radius: 999px; font-size: 13px; font-weight: 800; pointer-events: none;
+      opacity: 0; transition: opacity 0.18s ease;
+    }
+    .skip-ripple.left { left: 14%; }
+    .skip-ripple.right { right: 14%; }
+    .skip-ripple.show { opacity: 1; }
+
+    .player-controls-overlay {
+      background: rgba(11, 17, 32, 0.96);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      color: #ffffff; padding: 10px 14px 12px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .seek-slider { width: 100%; accent-color: #06b6d4; height: 5px; cursor: pointer; }
+    .ctrl-btn {
+      color: #ffffff; background: rgba(255, 255, 255, 0.14);
+      padding: 6px 10px; border-radius: 10px; font-size: 11.5px; font-weight: 800;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+
+    /* =========================================================================
+       7. BOTTOM SHEET MODAL, TOAST, CHAT & QUIZ OPTIONS
+       ========================================================================= */
+    .sheet-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.54);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      z-index: 90; opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+    }
+    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+    .bottom-sheet {
+      position: fixed; left: 0; right: 0; bottom: 0; max-width: 480px; margin: 0 auto;
+      background: var(--glass-strong); backdrop-filter: blur(22px) saturate(190%);
+      -webkit-backdrop-filter: blur(22px) saturate(190%);
+      border-top: 1px solid var(--glass-border); border-top-left-radius: 26px; border-top-right-radius: 26px;
+      box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.28); z-index: 95;
+      transform: translate3d(0, 105%, 0); transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      max-height: 90vh; display: flex; flex-direction: column;
+    }
+    .bottom-sheet.open { transform: translate3d(0, 0, 0); }
+    .sheet-handle { width: 42px; height: 5px; border-radius: 999px; background: rgba(148, 163, 184, 0.45); margin: 10px auto 4px; flex-shrink: 0; }
+    .sheet-header { padding: 10px 18px 12px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--glass-border-outer); flex-shrink: 0; }
+    .sheet-body { padding: 16px 18px 28px; overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1; }
+
+    .ios-toast {
+      position: fixed; top: 16px; left: 50%; transform: translate3d(-50%, -100px, 0); z-index: 120;
+      background: var(--glass-strong); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      color: var(--text-primary); border: 1px solid var(--glass-border);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22); border-radius: 999px; padding: 10px 18px;
+      font-size: 12.5px; font-weight: 800; display: flex; align-items: center; gap: 8px;
+      opacity: 0; pointer-events: none; max-width: 92vw;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    .ios-toast.show { transform: translate3d(-50%, 0, 0); opacity: 1; }
+    .toast-dot { width: 20px; height: 20px; border-radius: 50%; background: var(--green); color: #fff; font-size: 11px; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .toast-dot.error { background: var(--red); }
+
+    .chat-box { display: flex; flex-direction: column; gap: 8px; max-height: 230px; overflow-y: auto; padding: 10px; background: var(--glass-input); border-radius: 16px; }
+    .chat-msg { padding: 8px 11px; border-radius: 13px; background: var(--glass-strong); font-size: 12px; line-height: 1.4; }
+    .chat-msg.educator { border-left: 3.5px solid var(--accent); background: var(--accent-soft); }
+
+    .opt-btn { width: 100%; text-align: left; padding: 12px 14px; border-radius: 14px; background: var(--glass-input); border: 1.5px solid transparent; font-size: 13px; font-weight: 700; }
+    .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <div class="liquid-bg"></div>
+
+  <!-- Floating Toast -->
+  <div id="ios-toast" class="ios-toast" role="status" aria-live="polite">
+    <span id="toast-dot" class="toast-dot">✓</span>
+    <span id="toast-msg">Saved</span>
+  </div>
+
+  <!-- Slide-Out Navigation Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop" data-action="close-drawer"></div>
+  <aside id="side-drawer" class="side-drawer"></aside>
+
+  <!-- =========================================================================
+       MODE 1: STUDENT PORTAL (Studyπ — ZERO XP / ZERO COINS / ZERO STORE)
+       ========================================================================= -->
+  <div id="student-shell" class="app-shell">
+    <header class="pw-hero-header">
+      <div class="flex-between">
+        <div class="flex-row" style="min-width:0;gap:7px;">
+          <button class="btn-icon tap" style="background:rgba(255,255,255,0.12);color:#fff;" data-action="open-drawer" aria-label="Menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h12M4 17h16"/></svg>
+          </button>
+          <div id="hdr-logo-slot" style="width:36px;height:36px;flex-shrink:0;"></div>
+          <div style="min-width:0;">
+            <div id="hdr-app-name" style="font-size:13px;font-weight:900;line-height:1.1;margin-bottom:2px;">Studyπ</div>
+            <button class="goal-pill-btn tap" data-action="open-goal-switcher">
+              <span id="hdr-goal-name" class="truncate">All Goals</span>
+              <span style="font-size:10px;opacity:0.85;">▾</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex-row" style="gap:7px;flex-shrink:0;">
+          <button class="btn-icon tap" style="background:rgba(255,255,255,0.13);color:#fff;position:relative;" data-action="open-announcements" aria-label="Notices">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span id="notif-dot" style="position:absolute;top:6px;right:7px;width:7px;height:7px;border-radius:50%;background:#ef4444;"></span>
+          </button>
+          <button id="hdr-avatar-btn" class="tap" data-action="open-avatar-action" aria-label="Profile" style="border-radius:50%;overflow:hidden;width:36px;height:36px;border:2px solid rgba(255,255,255,0.35);display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.14);color:#fff;"></button>
+        </div>
+      </div>
+
+      <!-- Live Search Bar (shown on Study tab) -->
+      <div id="hdr-search-wrap" class="search-wrap">
+        <span class="search-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        </span>
+        <input id="global-search-input" class="search-input" type="search" autocomplete="off" placeholder="Search batches, lectures, notes, formulas..." />
+        <div id="search-dropdown" class="search-dropdown hidden"></div>
+      </div>
+    </header>
+
+    <main id="student-content" class="main-content"></main>
+
+    <!-- Sticky Resume Watching Mini-Bar -->
+    <div id="resume-bar" class="resume-bar hidden">
+      <div class="btn-icon" style="background:rgba(79,70,229,0.15);color:#4f46e5;width:36px;height:36px;">▶</div>
+      <div style="min-width:0;flex:1;">
+        <div id="resume-title" class="text-xs font-extrabold truncate">Continue Lecture</div>
+        <div id="resume-sub" class="text-xxs text-muted truncate">0% watched</div>
+      </div>
+      <button class="btn-dark tap" data-action="resume-last-video">Resume</button>
+      <button class="btn-icon tap" style="width:26px;height:26px;background:transparent;" data-action="dismiss-resume" aria-label="Dismiss">✕</button>
+    </div>
+
+    <!-- Floating 5-Tab iOS Glass Bottom Dock -->
+    <nav class="dock-wrap" aria-label="Student Navigation">
+      <div class="glass-dock" id="student-dock"></div>
+    </nav>
+  </div>
+
+  <!-- =========================================================================
+       MODE 2: FULL-ACCESS 6-TAB MULTI-ADMIN STUDIO (STRICT FIREBASE AUTH)
+       ========================================================================= -->
+  <div id="admin-shell" class="app-shell hidden">
+    <header class="pw-hero-header" style="border-radius:0 0 22px 22px;padding:12px 15px;">
+      <div class="flex-between">
+        <div class="flex-row">
+          <div id="adm-logo-slot" style="width:36px;height:36px;flex-shrink:0;"></div>
+          <div>
+            <div class="flex-row" style="gap:5px;">
+              <span id="adm-role-pill" class="badge badge-amber">👑 Owner</span>
+              <span id="adm-cloud-pill" class="badge badge-green">● Live Synced</span>
+            </div>
+            <h1 class="text-sm font-extrabold" style="margin:3px 0 0;">Studyπ Admin Studio</h1>
+          </div>
+        </div>
+        <div class="flex-row" style="gap:6px;">
+          <button class="btn-soft btn-sm tap" style="background:rgba(255,255,255,0.14);color:#fff;" data-action="switch-student-view">🎓 Live App</button>
+          <button class="btn-red btn-sm tap" data-action="admin-logout">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="admin-content" class="main-content"></main>
+
+    <!-- 6-Tab Full-Access Admin Dock -->
+    <nav class="dock-wrap" aria-label="Admin Navigation">
+      <div class="glass-dock">
+        <button class="dock-btn active" data-action="adm-tab" data-id="overview"><div class="dock-icon-wrap">🏠</div><span class="dock-label">Overview</span></button>
+        <button class="dock-btn" data-action="adm-tab" data-id="batches"><div class="dock-icon-wrap">🎓</div><span class="dock-label">Batches</span></button>
+        <button class="dock-btn" data-action="adm-tab" data-id="lectures"><div class="dock-icon-wrap">🎬</div><span class="dock-label">Lectures</span></button>
+        <button class="dock-btn" data-action="adm-tab" data-id="notes"><div class="dock-icon-wrap">📄</div><span class="dock-label">Notes/Test</span></button>
+        <button class="dock-btn" data-action="adm-tab" data-id="team"><div class="dock-icon-wrap">🛡️</div><span class="dock-label">Team</span></button>
+        <button class="dock-btn" data-action="adm-tab" data-id="cloud"><div class="dock-icon-wrap">☁️</div><span class="dock-label">Cloud</span></button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- =========================================================================
+       DISTRACTION-FREE CUSTOM VIDEO PLAYER OVERLAY
+       ========================================================================= -->
+  <div id="player-overlay" class="player-overlay hidden">
+    <header style="padding:10px 14px;background:var(--glass-strong);border-bottom:1px solid var(--glass-border-outer);" class="flex-between">
+      <button class="btn-soft btn-sm tap" data-action="close-player">← Back</button>
+      <div id="player-header-title" class="text-xs font-extrabold truncate" style="flex:1;text-align:center;">Studyπ Classroom</div>
+      <div class="flex-row" style="gap:6px;">
+        <button id="player-mode-btn" class="btn-accent-soft btn-sm tap" data-action="pl-toggle-embed-mode">Shield ON</button>
+        <button id="player-bm-btn" class="btn-icon tap" data-action="toggle-player-bookmark" title="Bookmark">☆</button>
+      </div>
+    </header>
+
+    <div id="player-outer-wrapper" class="player-outer-wrapper">
+      <div id="player-stage" class="player-stage">
+        <div id="yt-player-mount"></div>
+        <video id="mp4-player-el" class="hidden" playsinline></video>
+
+        <div id="yt-top-mask" class="yt-top-mask">
+          <span id="player-live-pill" class="badge badge-red hidden"><span class="pulse-red"></span> LIVE</span>
+          <span class="text-xxs font-extrabold" style="opacity:0.92;">Studyπ Classroom</span>
+        </div>
+        <div id="yt-bottom-mask" class="yt-bottom-mask"></div>
+
+        <!-- Animated Student Watermark -->
+        <div id="player-watermark" class="player-watermark">Studyπ</div>
+
+        <!-- Double-Tap Seek Ripples -->
+        <div id="ripple-left" class="skip-ripple left">⏪ -10s</div>
+        <div id="ripple-right" class="skip-ripple right">⏩ +10s</div>
+
+        <!-- Protective Transparent Click-Shield -->
+        <div id="player-shield" class="player-shield"></div>
+      </div>
+
+      <!-- Custom Frosted-Glass iOS Controls -->
+      <div id="player-controls-bar" class="player-controls-overlay">
+        <div class="flex-row">
+          <span id="pl-cur-time" class="text-xxs font-bold" style="min-width:36px;">0:00</span>
+          <input id="pl-seek" class="seek-slider" type="range" min="0" max="100" value="0" />
+          <span id="pl-dur-time" class="text-xxs font-bold" style="min-width:36px;text-align:right;">0:00</span>
+        </div>
+        <div class="flex-between">
+          <div class="flex-row" style="gap:6px;">
+            <button id="pl-play-btn" class="ctrl-btn tap" data-action="pl-toggle-play">⏸ Pause</button>
+            <button class="ctrl-btn tap" data-action="pl-skip" data-id="-10">-10s</button>
+            <button class="ctrl-btn tap" data-action="pl-skip" data-id="10">+10s</button>
+          </div>
+          <div class="flex-row" style="gap:6px;">
+            <button id="pl-speed-btn" class="ctrl-btn tap" data-action="pl-cycle-speed">1x</button>
+            <button id="pl-mute-btn" class="ctrl-btn tap" data-action="pl-toggle-mute">🔊</button>
+            <button class="ctrl-btn tap" data-action="pl-fullscreen">⛶</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="player-meta-body" class="main-content" style="padding-bottom:32px;"></div>
+  </div>
+
+  <!-- Slide-Up iOS Bottom Sheet -->
+  <div id="sheet-backdrop" class="sheet-backdrop" data-action="close-sheet"></div>
+  <div id="bottom-sheet" class="bottom-sheet" role="dialog" aria-modal="true">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2 id="sheet-title" class="text-lg font-extrabold" style="margin:0;">Modal</h2>
+      <button class="btn-icon tap" data-action="close-sheet" aria-label="Close">✕</button>
+    </div>
+    <div id="sheet-body" class="sheet-body"></div>
+  </div>
+
+  <!-- =========================================================================
+       APPLICATION LOGIC — FIREBASE MODULAR SDK v10.14.1 (PERMANENTLY CONFIGURED)
+       ========================================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      sendPasswordResetEmail,
+      updateProfile,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      deleteDoc,
+      collection,
+      getDocs,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import {
+      getStorage,
+      ref as storageRef,
+      uploadBytes,
+      getDownloadURL
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
+
+    // =========================================================================
+    // 1. PERMANENT FIREBASE INITIALIZATION (EXACT PROJECT: library-22e0a)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyB3KNc0X0pQVpD3lfs5mF38ZA7fnZJDzJw",
+      authDomain: "library-22e0a.firebaseapp.com",
+      projectId: "library-22e0a",
+      storageBucket: "library-22e0a.firebasestorage.app",
+      messagingSenderId: "767324035631",
+      appId: "1:767324035631:web:08aabe3cf9cc27702d44da",
+      measurementId: "G-GDTRKR0Z58"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+
+    // Strict Firestore Isolation Paths (NEVER touch maurya_library or maurya_master!)
+    const PUBLIC_CATALOG_DOC = doc(db, "public_portal", "studypi_app");
+    const ADMIN_META_DOC = doc(db, "admin_private", "studypi_master");
+    const PRIMARY_OWNER_EMAIL = "sandipzofficial@gmail.com";
+
+    const MASTER_CACHE_KEY = "studypi_public_cache_v1";
+    const PREFS_KEY = "studypi_ui_prefs_v1";
+    const GOALS_LIST = ["All Goals", "Class 10", "Class 12", "IIT JEE", "NEET", "SSC & Railway"];
+
+    // =========================================================================
+    // 2. GLOSSY 3D COSMIC-GLASS "Studyπ" LOGO & SVG ICONS
+    // =========================================================================
+    let logoUid = 0;
+    function getStudyPiLogoSVG(size = 40) {
+      const id = ++logoUid;
+      return `
+        <svg viewBox="0 0 120 120" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Studyπ Logo" style="display:block;border-radius:${Math.round(size * 0.26)}px;box-shadow:0 8px 20px rgba(79,70,229,0.34);">
+          <defs>
+            <linearGradient id="spBg${id}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#1e1b4b"/>
+              <stop offset="52%" stop-color="#6d28d9"/>
+              <stop offset="100%" stop-color="#06b6d4"/>
+            </linearGradient>
+            <linearGradient id="spGl${id}" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.44"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          <rect width="120" height="120" rx="28" fill="url(#spBg${id})"/>
+          <path d="M8,36 Q60,8 112,36 L112,24 Q112,8 96,8 L24,8 Q8,8 8,24 Z" fill="url(#spGl${id})"/>
+          <rect x="2" y="2" width="116" height="116" rx="26" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
+          <path d="M93,19 L95.5,25 L101.5,27.5 L95.5,30 L93,36 L90.5,30 L84.5,27.5 L90.5,25 Z" fill="#67e8f9"/>
+          <path d="M30,42 Q60,34 90,42" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+          <path d="M46,41 L43,72 Q42,78 36,79" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+          <path d="M72,41 L72,71 Q72,78 80,77" fill="none" stroke="#67e8f9" stroke-width="8" stroke-linecap="round"/>
+          <text x="60" y="104" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-weight="900" font-size="21" letter-spacing="-0.4">Studyπ</text>
+        </svg>
+      `;
+    }
+
+    function glassIconSVG(type) {
+      const icons = {
+        classes: `<svg viewBox="0 0 56 56" width="52" height="52"><defs><linearGradient id="gCls" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs><rect width="56" height="56" rx="16" fill="url(#gCls)"/><path d="M4,16 Q28,4 52,16 L52,10 Q52,4 46,4 L10,4 Q4,4 4,10 Z" fill="rgba(255,255,255,0.28)"/><rect x="13" y="15" width="30" height="20" rx="5" fill="#fff"/><polygon points="25,20 34,25 25,30" fill="#2563eb"/><rect x="21" y="38" width="14" height="3.2" rx="1.6" fill="rgba(255,255,255,0.9)"/></svg>`,
+        tests: `<svg viewBox="0 0 56 56" width="52" height="52"><defs><linearGradient id="gTst" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#818cf8"/><stop offset="100%" stop-color="#4f46e5"/></linearGradient></defs><rect width="56" height="56" rx="16" fill="url(#gTst)"/><path d="M4,16 Q28,4 52,16 L52,10 Q52,4 46,4 L10,4 Q4,4 4,10 Z" fill="rgba(255,255,255,0.28)"/><rect x="16" y="13" width="24" height="30" rx="5" fill="#fff"/><text x="28" y="31" text-anchor="middle" fill="#4f46e5" font-weight="900" font-size="13" font-family="sans-serif">A+</text><rect x="21" y="36" width="14" height="2.6" rx="1.3" fill="#818cf8"/></svg>`,
+        doubts: `<svg viewBox="0 0 56 56" width="52" height="52"><defs><linearGradient id="gDbt" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs><rect width="56" height="56" rx="16" fill="url(#gDbt)"/><path d="M4,16 Q28,4 52,16 L52,10 Q52,4 46,4 L10,4 Q4,4 4,10 Z" fill="rgba(255,255,255,0.28)"/><path d="M14,26 C14,18 20,13 28,13 C36,13 42,18 42,26 C42,34 36,39 28,39 L20,43 L22,37 C17,35 14,31 14,26 Z" fill="#fff"/><text x="28" y="31" text-anchor="middle" fill="#0284c7" font-weight="900" font-size="16" font-family="sans-serif">?</text></svg>`,
+        books: `<svg viewBox="0 0 56 56" width="52" height="52"><defs><linearGradient id="gBk" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#a78bfa"/><stop offset="100%" stop-color="#7c3aed"/></linearGradient></defs><rect width="56" height="56" rx="16" fill="url(#gBk)"/><path d="M4,16 Q28,4 52,16 L52,10 Q52,4 46,4 L10,4 Q4,4 4,10 Z" fill="rgba(255,255,255,0.28)"/><rect x="16" y="14" width="24" height="28" rx="4" fill="#fff"/><rect x="21" y="21" width="14" height="3" rx="1.5" fill="#7c3aed"/><rect x="21" y="27" width="10" height="3" rx="1.5" fill="#a78bfa"/></svg>`,
+        live: `<svg viewBox="0 0 56 56" width="52" height="52"><defs><linearGradient id="gLv" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fb7185"/><stop offset="100%" stop-color="#e11d48"/></linearGradient></defs><rect width="56" height="56" rx="16" fill="url(#gLv)"/><path d="M4,16 Q28,4 52,16 L52,10 Q52,4 46,4 L10,4 Q4,4 4,10 Z" fill="rgba(255,255,255,0.28)"/><circle cx="28" cy="28" r="7" fill="#fff"/><circle cx="28" cy="28" r="13" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="2.5"/></svg>`,
+        formulas: `<svg viewBox="0 0 56 56" width="52" height="52"><defs><linearGradient id="gFrm" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#059669"/></linearGradient></defs><rect width="56" height="56" rx="16" fill="url(#gFrm)"/><path d="M4,16 Q28,4 52,16 L52,10 Q52,4 46,4 L10,4 Q4,4 4,10 Z" fill="rgba(255,255,255,0.28)"/><text x="28" y="35" text-anchor="middle" fill="#fff" font-weight="900" font-size="18" font-family="Georgia,serif">fx</text></svg>`,
+        pi: `<svg viewBox="0 0 56 56" width="52" height="52"><defs><linearGradient id="gPi" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#4f46e5"/></linearGradient></defs><rect width="56" height="56" rx="16" fill="url(#gPi)"/><path d="M4,16 Q28,4 52,16 L52,10 Q52,4 46,4 L10,4 Q4,4 4,10 Z" fill="rgba(255,255,255,0.28)"/><text x="28" y="37" text-anchor="middle" fill="#fff" font-weight="900" font-size="27" font-family="Georgia,serif">π</text></svg>`,
+        planner: `<svg viewBox="0 0 56 56" width="52" height="52"><defs><linearGradient id="gPln" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs><rect width="56" height="56" rx="16" fill="url(#gPln)"/><path d="M4,16 Q28,4 52,16 L52,10 Q52,4 46,4 L10,4 Q4,4 4,10 Z" fill="rgba(255,255,255,0.3)"/><rect x="14" y="16" width="28" height="26" rx="5" fill="#fff"/><path d="M21,29 L26,34 L36,23" fill="none" stroke="#d97706" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+        navStudy: `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+        navBatches: `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>`,
+        navPi: `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9.5"/><text x="12" y="16" text-anchor="middle" fill="currentColor" stroke="none" font-size="13" font-weight="900" font-family="Georgia,serif">π</text></svg>`,
+        navTests: `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`,
+        navProfile: `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`
+      };
+      return icons[type] || '';
+    }
+
+    function avatarSVG(initials, c1, c2, size = 44) {
+      return `<svg viewBox="0 0 48 48" width="${size}" height="${size}" style="border-radius:14px;flex-shrink:0;display:block;"><defs><linearGradient id="av${initials}${size}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="url(#av${initials}${size})"/><text x="24" y="30" text-anchor="middle" fill="#fff" font-weight="900" font-size="16" font-family="sans-serif">${escapeHtml(initials)}</text></svg>`;
+    }
+
+    const FALLBACK_THUMB_URI = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient></defs><rect width="320" height="180" fill="url(#g)"/><text x="160" y="102" text-anchor="middle" fill="#ffffff" font-family="Georgia,serif" font-weight="900" font-size="44" opacity="0.9">Studyπ</text></svg>`
+    );
+
+    function injectLogosAndFavicon() {
+      document.getElementById('hdr-logo-slot').innerHTML = getStudyPiLogoSVG(36);
+      document.getElementById('adm-logo-slot').innerHTML = getStudyPiLogoSVG(36);
+      try {
+        const favSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#4f46e5"/><text x="50" y="68" text-anchor="middle" fill="#ffffff" font-family="Georgia,serif" font-weight="900" font-size="56">π</text></svg>`;
+        const link = document.createElement('link');
+        link.rel = 'icon';
+        link.type = 'image/svg+xml';
+        link.href = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(favSvg);
+        document.head.appendChild(link);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 3. UTILITIES & ROBUST YOUTUBE PARSER
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function extractYouTubeId(input) {
+      const raw = String(input || '').trim();
+      if (!raw) return '';
+      if (/^[a-zA-Z0-9_-]{11}$/.test(raw)) return raw;
+      try {
+        const urlStr = raw.startsWith('http') ? raw : ('https://' + raw);
+        const u = new URL(urlStr);
+        const host = u.hostname.replace(/^www\./, '').replace(/^m\./, '');
+        if (host === 'youtu.be') {
+          const seg = u.pathname.split('/').filter(Boolean)[0] || '';
+          if (/^[a-zA-Z0-9_-]{11}$/.test(seg)) return seg;
+        }
+        if (host.includes('youtube.com') || host.includes('youtube-nocookie.com')) {
+          const v = u.searchParams.get('v');
+          if (v && /^[a-zA-Z0-9_-]{11}$/.test(v)) return v;
+          const parts = u.pathname.split('/').filter(Boolean);
+          for (const marker of ['embed', 'live', 'shorts', 'v']) {
+            const idx = parts.indexOf(marker);
+            if (idx !== -1 && parts[idx + 1] && /^[a-zA-Z0-9_-]{11}$/.test(parts[idx + 1])) return parts[idx + 1];
+          }
+        }
+      } catch (e) {}
+      const fallback = raw.match(/(?:v=|\/embed\/|\/live\/|\/shorts\/|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      return fallback ? fallback[1] : '';
+    }
+
+    function isDirectVideoUrl(url) {
+      const u = String(url || '').toLowerCase();
+      return u.includes('.mp4') || u.includes('.webm') || u.includes('.m3u8') || u.includes('firebasestorage.googleapis.com');
+    }
+
+    function getLectureThumb(lec) {
+      const vid = extractYouTubeId(lec.sourceUrl);
+      return vid ? `https://img.youtube.com/vi/${vid}/hqdefault.jpg` : FALLBACK_THUMB_URI;
+    }
+
+    function getTodayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function formatTimeSec(sec) {
+      const s = Math.max(0, Math.floor(Number(sec) || 0));
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    }
+    function readJSON(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+    function writeJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    function getStorageUsageKB() {
+      let total = 0;
+      try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); total += (k.length + (localStorage.getItem(k) || '').length) * 2; } } catch (e) {}
+      return (total / 1024).toFixed(1);
+    }
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.65);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.65);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 4. PRE-POPULATED REALISTIC INDIAN EDTECH SEED DATA
+    // =========================================================================
+    function createDefaultCatalog() {
+      const today = getTodayISO();
+      return {
+        updatedAt: Date.now(),
+        settings: {
+          appName: 'Studyπ',
+          tagline: 'Smart Study, Live Classes & Test Series',
+          announcementEnabled: true,
+          announcementText: 'Welcome to Studyπ — Distraction-Free Live Classes, Notes, Formula Sheets & Timed MCQ Tests!'
+        },
+        banners: [
+          { id: 'bn_1', tag: 'LIVE NOW', title: 'Essence of Calculus — Visual Live Class', sub: 'Distraction-free player with live doubt chat & formula sheets', btnText: 'Watch Live', theme: 'theme-indigo', actionType: 'lecture', actionId: 'lec_1' },
+          { id: 'bn_2', tag: 'MOCK SERIES', title: 'All-India Timed MCQ Speed Tests (+4/-1)', sub: 'Instant accuracy breakdown & step-by-step solutions', btnText: 'Start Test', theme: 'theme-purple', actionType: 'tab', actionId: 'tests' },
+          { id: 'bn_3', tag: 'PI (π) HUB', title: 'Pomodoro Timer, Formulas & Study Planner', sub: 'Revise Physics, Chemistry & Maths formulas in 2 minutes', btnText: 'Open Pi Hub', theme: 'theme-emerald', actionType: 'tab', actionId: 'pi' }
+        ],
+        batches: [
+          {
+            id: 'b_c10',
+            name: 'Class 10 UP Board Topper Batch',
+            goal: 'Class 10',
+            educator: 'Sandeep Sir & Board Faculty',
+            language: 'Hinglish',
+            tag: 'NCERT + PYQ',
+            price: 0,
+            accessCode: '',
+            theme: 'theme-emerald',
+            bannerImg: '',
+            desc: 'Target 95%+ in Class 10 UP Board with chapter-wise one-shots, formula sheets & model papers.'
+          },
+          {
+            id: 'b_c12',
+            name: 'Class 12 Science Complete',
+            goal: 'Class 12',
+            educator: 'Maurya Science Team',
+            language: 'Hinglish',
+            tag: 'Full Syllabus',
+            price: 0,
+            accessCode: '',
+            theme: 'theme-indigo',
+            bannerImg: '',
+            desc: 'Complete Class 12 Physics, Chemistry & Mathematics with live classes, DPPs & board mock tests.'
+          },
+          {
+            id: 'b_jee',
+            name: 'IIT JEE / NEET Foundation',
+            goal: 'IIT JEE',
+            educator: 'Sandeep Sir & Senior Faculty',
+            language: 'Hinglish',
+            tag: 'Live + Recorded',
+            price: 999,
+            accessCode: 'STUDYPI26',
+            theme: 'theme-purple',
+            bannerImg: '',
+            desc: 'High-yield JEE Main, Advanced & NEET numericals, rank booster tests & daily doubt solving.'
+          },
+          {
+            id: 'b_ssc',
+            name: 'SSC & Railway Foundation',
+            goal: 'SSC & Railway',
+            educator: 'Quant & GS Experts',
+            language: 'Hinglish',
+            tag: 'Shortcuts + PYQ',
+            price: 0,
+            accessCode: '',
+            theme: 'theme-amber',
+            bannerImg: '',
+            desc: 'Complete Maths, Reasoning & General Science batch for SSC CGL, CHSL, GD & RRB NTPC.'
+          }
+        ],
+        lectures: [
+          {
+            id: 'lec_1',
+            batchId: 'b_c12',
+            subject: 'Mathematics',
+            title: 'Essence of Calculus — Limits, Derivatives & Visual Intuition',
+            educator: 'Sandeep Sir',
+            isLive: true,
+            duration: '17:04',
+            sourceType: 'youtube',
+            sourceUrl: 'https://www.youtube.com/watch?v=WUvTyaaNkzM',
+            freePreview: true,
+            chat: [
+              { sender: 'Sandeep Sir', role: 'educator', text: 'Welcome to Studyπ Live! Ask any calculus doubt below.', time: '09:00 AM' }
+            ]
+          },
+          {
+            id: 'lec_2',
+            batchId: 'b_c12',
+            subject: 'Physics',
+            title: 'Electricity & How Energy Actually Flows in Circuits',
+            educator: 'Ankit Sir',
+            isLive: false,
+            duration: '18:54',
+            sourceType: 'youtube',
+            sourceUrl: 'https://www.youtube.com/watch?v=bHIhgxav9LY',
+            freePreview: true,
+            chat: []
+          },
+          {
+            id: 'lec_3',
+            batchId: 'b_c10',
+            subject: 'Science',
+            title: 'What is a Neural Network? — Deep Learning & Science Visualized',
+            educator: 'Sandeep Sir',
+            isLive: false,
+            duration: '19:13',
+            sourceType: 'youtube',
+            sourceUrl: 'https://www.youtube.com/watch?v=aircAruvnKk',
+            freePreview: true,
+            chat: []
+          }
+        ],
+        notes: [
+          {
+            id: 'n_1',
+            batchId: 'b_c12',
+            subject: 'Mathematics',
+            title: 'Calculus Derivatives & Limits — Complete Notes',
+            noteType: 'text',
+            fileUrl: '',
+            textContent: '1. Power Rule: d/dx (xⁿ) = n·xⁿ⁻¹\n2. d/dx (sin x) = cos x\n3. d/dx (cos x) = -sin x\n4. d/dx (eˣ) = eˣ\n5. d/dx (ln x) = 1/x\n6. Chain Rule: dy/dx = (dy/du)·(du/dx)',
+            allowDownload: true,
+            date: today
+          },
+          {
+            id: 'n_2',
+            batchId: 'b_c10',
+            subject: 'Physics',
+            title: 'Class 10 & 12 Physics NCERT Revision PDF',
+            noteType: 'pdf',
+            fileUrl: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
+            textContent: '',
+            allowDownload: false,
+            date: today
+          }
+        ],
+        formulas: [
+          { id: 'f_1', subject: 'Physics', title: 'Current Electricity & Ohm’s Law', content: 'V = I·R\nP = V·I = I²R = V²/R\nR_series = R₁ + R₂ + R₃\n1/R_parallel = 1/R₁ + 1/R₂' },
+          { id: 'f_2', subject: 'Chemistry', title: 'Mole Concept & Ideal Gas', content: 'n = Given Mass / Molar Mass\nMolarity (M) = n / Volume (L)\nPV = nRT\npH = -log[H⁺]' },
+          { id: 'f_3', subject: 'Mathematics', title: 'Trigonometry & Calculus Core', content: 'sin²θ + cos²θ = 1\n1 + tan²θ = sec²θ\nd/dx (xⁿ) = n·xⁿ⁻¹\n∫ xⁿ dx = xⁿ⁺¹/(n+1) + C' }
+        ],
+        tests: [
+          {
+            id: 't_1',
+            title: 'Physics: Light & Electricity Mock Test',
+            batchId: 'b_c12',
+            durationMin: 5,
+            questions: [
+              { q: 'The SI unit of Electric Current is:', opts: ['Volt', 'Ohm', 'Ampere', 'Watt'], ans: 2, exp: 'Electric current is measured in Amperes (A).' },
+              { q: 'The SI unit of Power of a Lens is:', opts: ['Meter', 'Dioptre', 'Joule', 'Tesla'], ans: 1, exp: 'Power P = 1/f(m), measured in Dioptre (D).' },
+              { q: 'According to Ohm’s Law, V equals:', opts: ['I / R', 'I × R', 'R / I', 'I² × R'], ans: 1, exp: 'Ohm’s Law states V = I × R at constant temperature.' }
+            ]
+          },
+          {
+            id: 't_2',
+            title: 'Maths: Trigonometry & Calculus Quiz',
+            batchId: 'b_c12',
+            durationMin: 5,
+            questions: [
+              { q: 'The derivative of sin(x) with respect to x is:', opts: ['-cos(x)', 'cos(x)', 'tan(x)', '-sin(x)'], ans: 1, exp: 'Standard derivative: d/dx [sin(x)] = cos(x).' },
+              { q: 'What is the value of sin²30° + cos²30°?', opts: ['0', '1/2', '1', '2'], ans: 2, exp: 'By fundamental trigonometric identity, sin²θ + cos²θ = 1.' }
+            ]
+          },
+          {
+            id: 't_3',
+            title: 'General Science Rapid Fire (Class 10 / SSC)',
+            batchId: 'b_c10',
+            durationMin: 4,
+            questions: [
+              { q: 'Which organelle is known as the Powerhouse of the Cell?', opts: ['Nucleus', 'Ribosome', 'Mitochondria', 'Golgi Body'], ans: 2, exp: 'Mitochondria generate ATP energy through respiration.' },
+              { q: 'The chemical formula of Baking Soda is:', opts: ['Na₂CO₃', 'NaHCO₃', 'NaCl', 'CaOCl₂'], ans: 1, exp: 'Sodium hydrogen carbonate (NaHCO₃) is baking soda.' }
+            ]
+          }
+        ],
+        doubts: [
+          { id: 'd_1', student: 'Aarav', subject: 'Mathematics', question: 'Sir, chain rule mein inner function ko alag se differentiate karte hain kya?', reply: 'Haan Aarav! Pehle outer function ko differentiate karo, fir inner function ke derivative se multiply kar do.', repliedBy: 'Sandeep Sir', date: today }
+        ],
+        notices: [
+          { id: 'nt_1', title: 'Welcome to Studyπ!', msg: 'Sign in or register to save your completed classes, bookmarks, and test scores.', date: today }
+        ]
+      };
+    }
+
+    // =========================================================================
+    // 5. APPLICATION STATE & STUDENT PROGRESS STORAGE
+    // =========================================================================
+    let catalog = readJSON(MASTER_CACHE_KEY) || createDefaultCatalog();
+    let uiPrefs = Object.assign({ goal: 'All Goals', darkMode: false, liteMode: false, announcementDismissed: false }, readJSON(PREFS_KEY) || {});
+
+    let currentUser = null; // Firebase Auth user
+    let adminRole = null;   // 'Owner' | 'Co-Admin' | null
+    let adminTeamList = [{ email: PRIMARY_OWNER_EMAIL, name: 'Primary Owner', role: 'Owner', addedAt: getTodayISO() }];
+
+    let viewMode = 'student'; // 'student' | 'admin'
+    let stuTab = 'study';     // 'study' | 'batches' | 'pi' | 'tests' | 'profile'
+    let admTab = 'overview';  // 'overview' | 'batches' | 'lectures' | 'notes' | 'team' | 'cloud'
+    let batchFilter = 'All Goals';
+    let activeBatchDetailId = null;
+    let batchDetailSubj = 'All';
+    let piSubTab = 'notes';   // 'notes' | 'pomodoro' | 'formulas' | 'planner'
+    let noteSubjFilter = 'All';
+    let formulaSubjFilter = 'All';
+    let heroIdx = 0;
+    let carouselTimer = null;
+
+    function getProgressKey() {
+      return `studypi_progress_${currentUser ? currentUser.uid : 'guest'}`;
+    }
+
+    function createDefaultProgress() {
+      return {
+        enrolledBatches: ['b_c10', 'b_c12'],
+        unlockedBatches: [],
+        completedLectures: [],
+        bookmarks: [],
+        watchProgress: {},
+        lastWatchedId: '',
+        resumeDismissed: false,
+        testResults: [],
+        plannerTasks: [
+          { id: 'pt_1', text: 'Complete Calculus Lecture 1 & Formula Revision', done: false },
+          { id: 'pt_2', text: 'Attempt Physics: Light & Electricity Mock Test', done: false }
+        ]
+      };
+    }
+
+    let progress = Object.assign(createDefaultProgress(), readJSON(getProgressKey()) || {});
+
+    function loadUserProgress() {
+      progress = Object.assign(createDefaultProgress(), readJSON(getProgressKey()) || {});
+    }
+
+    async function saveProgress() {
+      writeJSON(getProgressKey(), progress);
+      if (currentUser) {
+        try {
+          await setDoc(doc(db, "studypi_students", currentUser.uid), {
+            name: currentUser.displayName || currentUser.email.split('@')[0],
+            email: currentUser.email,
+            ...progress,
+            updatedAt: Date.now()
+          }, { merge: true });
+        } catch (e) {
+          // Optional student sync: safely ignored if Firestore rules don't include studypi_students
+        }
+      }
+    }
+
+    function savePrefs() {
+      writeJSON(PREFS_KEY, uiPrefs);
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', !!uiPrefs.darkMode);
+      document.body.classList.toggle('dark', !!uiPrefs.darkMode);
+      document.body.classList.toggle('lite-mode', !!uiPrefs.liteMode);
+    }
+
+    // =========================================================================
+    // 6. REAL-TIME FIRESTORE SYNC & AUTH STATE LISTENER
+    // =========================================================================
+    let firstSnapshot = true;
+    onSnapshot(PUBLIC_CATALOG_DOC, snap => {
+      if (snap.exists() && snap.data()) {
+        const cloudData = snap.data();
+        if (cloudData.batches) {
+          catalog = cloudData;
+          writeJSON(MASTER_CACHE_KEY, catalog);
+          renderCurrentView();
+          if (!firstSnapshot && viewMode === 'student') showToast('Content updated live!');
+        }
+      }
+      firstSnapshot = false;
+    }, () => {});
+
+    async function verifyAdminRole(user) {
+      if (!user || !user.email) return null;
+      const email = user.email.trim().toLowerCase();
+      if (email === PRIMARY_OWNER_EMAIL) return 'Owner';
+      try {
+        const snap = await getDoc(doc(db, "admin_users", email));
+        if (snap.exists()) return 'Co-Admin';
+      } catch (e) {}
+      return null;
+    }
+
+    async function loadAdminTeamFromCloud() {
+      try {
+        const snap = await getDocs(collection(db, "admin_users"));
+        const map = new Map();
+        map.set(PRIMARY_OWNER_EMAIL, { email: PRIMARY_OWNER_EMAIL, name: 'Primary Owner', role: 'Owner', addedAt: getTodayISO() });
+        snap.forEach(d => {
+          const data = d.data() || {};
+          const em = (data.email || d.id || '').trim().toLowerCase();
+          if (em && em !== PRIMARY_OWNER_EMAIL) {
+            map.set(em, { email: em, name: data.name || em.split('@')[0], role: 'Co-Admin', addedAt: data.addedAt || getTodayISO() });
+          }
+        });
+        adminTeamList = Array.from(map.values());
+        if (viewMode === 'admin' && admTab === 'team') renderAdminPanel();
+      } catch (e) {}
+    }
+
+    onAuthStateChanged(auth, async user => {
+      currentUser = user || null;
+      loadUserProgress();
+      if (user) {
+        adminRole = await verifyAdminRole(user);
+        try {
+          const stSnap = await getDoc(doc(db, "studypi_students", user.uid));
+          if (stSnap.exists() && stSnap.data()) {
+            progress = Object.assign(createDefaultProgress(), progress, stSnap.data());
+            writeJSON(getProgressKey(), progress);
+          }
+        } catch (e) {}
+      } else {
+        adminRole = null;
+        if (viewMode === 'admin') {
+          viewMode = 'student';
+          document.getElementById('admin-shell').classList.add('hidden');
+          document.getElementById('student-shell').classList.remove('hidden');
+        }
+      }
+      renderCurrentView();
+    });
+
+    async function saveCatalogToCloud(silent = false) {
+      catalog.updatedAt = Date.now();
+      writeJSON(MASTER_CACHE_KEY, catalog);
+      const pill = document.getElementById('adm-cloud-pill');
+      if (pill) pill.textContent = 'Syncing...';
+      try {
+        await setDoc(PUBLIC_CATALOG_DOC, catalog);
+        await setDoc(ADMIN_META_DOC, {
+          lastUpdatedAt: Date.now(),
+          updatedBy: currentUser ? currentUser.email : '',
+          counts: {
+            batches: catalog.batches.length,
+            lectures: catalog.lectures.length,
+            notes: catalog.notes.length,
+            tests: catalog.tests.length
+          }
+        }, { merge: true });
+        if (pill) pill.textContent = '● Live Synced';
+        if (!silent) showToast('Published live to all users!');
+      } catch (err) {
+        if (pill) pill.textContent = 'Sync Error';
+        if (!silent) showToast('Firestore sync error: ' + (err.message || 'Check permissions'), true);
+      }
+    }
+
+    // =========================================================================
+    // 7. TOAST, SHEET & DRAWER HELPERS (ANTI-AUTOFILL & CLEAN CLEAR)
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg, isError = false) {
+      const t = document.getElementById('ios-toast');
+      const dot = document.getElementById('toast-dot');
+      document.getElementById('toast-msg').textContent = msg;
+      dot.textContent = isError ? '!' : '✓';
+      dot.classList.toggle('error', !!isError);
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function clearAllAuthInputs() {
+      document.querySelectorAll('#bottom-sheet input[data-clear-on-open="1"]').forEach(inp => { inp.value = ''; });
+    }
+
+    function openSheet(title, html) {
+      document.getElementById('sheet-title').textContent = title;
+      document.getElementById('sheet-body').innerHTML = html;
+      clearAllAuthInputs();
+      document.getElementById('sheet-backdrop').classList.add('open');
+      document.getElementById('bottom-sheet').classList.add('open');
+      setTimeout(clearAllAuthInputs, 40);
+    }
+
+    function closeSheet() {
+      clearAllAuthInputs();
+      document.getElementById('sheet-backdrop').classList.remove('open');
+      document.getElementById('bottom-sheet').classList.remove('open');
+    }
+
+    function isBatchUnlocked(b) {
+      if (!b || !b.accessCode || !String(b.accessCode).trim()) return true;
+      return (progress.unlockedBatches || []).includes(b.id);
+    }
+
+    function openDrawer() {
+      const displayName = currentUser ? (currentUser.displayName || currentUser.email.split('@')[0]) : 'Guest Visitor';
+      const displayEmail = currentUser ? currentUser.email : 'Sign in to sync your progress';
+      document.getElementById('side-drawer').innerHTML = `
+        <div class="flex-between">
+          <div class="flex-row">
+            ${getStudyPiLogoSVG(40)}
+            <div>
+              <div class="text-sm font-extrabold">${escapeHtml(catalog.settings.appName)}</div>
+              <div class="text-xxs text-faint">${escapeHtml(catalog.settings.tagline)}</div>
+            </div>
+          </div>
+          <button class="btn-icon tap" data-action="close-drawer">✕</button>
+        </div>
+        <div class="glass-card p-card-sm stack-sm">
+          <div class="text-xs font-extrabold">${escapeHtml(displayName)}</div>
+          <div class="text-xxs text-faint truncate">${escapeHtml(displayEmail)}</div>
+          <div class="flex-row">
+            <span class="badge badge-accent">${escapeHtml(uiPrefs.goal)}</span>
+            ${adminRole ? `<span class="badge badge-amber">${adminRole === 'Owner' ? '👑 Owner' : '🛡️ Co-Admin'}</span>` : ''}
+          </div>
+        </div>
+        <div class="stack-sm">
+          <button class="btn-soft w-full tap" style="justify-content:flex-start;" data-action="drawer-nav" data-id="study">📚 Study Home</button>
+          <button class="btn-soft w-full tap" style="justify-content:flex-start;" data-action="drawer-nav" data-id="batches">🎓 All Batches</button>
+          <button class="btn-soft w-full tap" style="justify-content:flex-start;" data-action="drawer-nav" data-id="pi">π Pi Study Hub</button>
+          <button class="btn-soft w-full tap" style="justify-content:flex-start;" data-action="drawer-nav" data-id="tests">📝 MCQ Tests</button>
+          <button class="btn-soft w-full tap" style="justify-content:flex-start;" data-action="drawer-nav" data-id="profile">👤 Profile &amp; Settings</button>
+          <button class="btn-accent-soft w-full tap" style="justify-content:flex-start;" data-action="open-admin-login">🛡️ ${adminRole ? 'Open Admin Studio' : 'Admin Login'}</button>
+        </div>
+        <div style="margin-top:auto;" class="stack-sm">
+          <button class="btn-soft w-full tap" data-action="toggle-dark">${uiPrefs.darkMode ? '☀️ Light Glass Mode' : '🌙 Dark Glass Theme'}</button>
+          ${currentUser
+            ? `<button class="btn-red-soft w-full tap" data-action="student-logout">🚪 Sign Out</button>`
+            : `<button class="btn-primary w-full tap" data-action="open-auth-modal">Sign In / Register</button>`}
+        </div>
+      `;
+      document.getElementById('drawer-backdrop').classList.add('open');
+      document.getElementById('side-drawer').classList.add('open');
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawer-backdrop').classList.remove('open');
+      document.getElementById('side-drawer').classList.remove('open');
+    }
+
+    // =========================================================================
+    // 8. DISTRACTION-FREE CUSTOM VIDEO PLAYER (YOUTUBE + DIRECT MP4)
+    // =========================================================================
+    let ytPlayer = null;
+    let playerMode = 'youtube';
+    let standardMode = false;
+    let currentLec = null;
+    let playerTab = 'upnext';
+    let speedIdx = 1;
+    const SPEEDS = [0.75, 1, 1.25, 1.5, 2];
+    let seekTimer = null;
+    let fallbackTimer = null;
+    let isPlaying = false;
+
+    function loadYouTubeAPI(cb) {
+      if (window.YT && window.YT.Player) { cb(); return; }
+      window.onYouTubeIframeAPIReady = cb;
+      if (!document.getElementById('yt-api-tag')) {
+        const s = document.createElement('script');
+        s.id = 'yt-api-tag';
+        s.src = 'https://www.youtube.com/iframe_api';
+        document.head.appendChild(s);
+      }
+    }
+
+    function mountDirectIframeFallback(vid, useStandard) {
+      const ytMount = document.getElementById('yt-player-mount');
+      const isHttp = window.location.protocol.startsWith('http');
+      const ctrl = useStandard ? '1' : '0';
+      const params = `enablejsapi=1&rel=0&modestbranding=1&controls=${ctrl}&playsinline=1&iv_load_policy=3&fs=${ctrl}&autoplay=1`
+        + (isHttp && window.location.origin !== 'null' ? `&origin=${encodeURIComponent(window.location.origin)}` : '');
+      ytMount.innerHTML = `<iframe referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen src="https://www.youtube-nocookie.com/embed/${vid}?${params}"></iframe>`;
+    }
+
+    function openLecturePlayer(lecObjOrId) {
+      const lec = typeof lecObjOrId === 'string' ? catalog.lectures.find(l => l.id === lecObjOrId) : lecObjOrId;
+      if (!lec) return;
+      const batch = catalog.batches.find(b => b.id === lec.batchId);
+      if (viewMode === 'student' && !lec.freePreview && batch && !isBatchUnlocked(batch)) {
+        openUnlockBatchModal(batch);
+        return;
+      }
+
+      currentLec = lec;
+      standardMode = false;
+      if (lec.id) {
+        progress.lastWatchedId = lec.id;
+        progress.resumeDismissed = false;
+        saveProgress();
+      }
+
+      document.getElementById('player-overlay').classList.remove('hidden');
+      document.getElementById('player-header-title').textContent = lec.title;
+      document.getElementById('player-live-pill').classList.toggle('hidden', !lec.isLive);
+      const wmText = currentUser
+        ? `${currentUser.displayName || currentUser.email.split('@')[0]} • ${currentUser.email}`
+        : catalog.settings.appName;
+      document.getElementById('player-watermark').textContent = `${wmText} • Studyπ`;
+      document.getElementById('player-bm-btn').textContent = progress.bookmarks.includes(lec.id) ? '★' : '☆';
+
+      applyEmbedModeUI();
+      renderPlayerMeta();
+      mountVideoSource(lec);
+    }
+
+    function applyEmbedModeUI() {
+      const ytMount = document.getElementById('yt-player-mount');
+      const shield = document.getElementById('player-shield');
+      const topMask = document.getElementById('yt-top-mask');
+      const botMask = document.getElementById('yt-bottom-mask');
+      const modeBtn = document.getElementById('player-mode-btn');
+      ytMount.classList.toggle('standard-mode', standardMode);
+      shield.classList.toggle('pass-through', standardMode);
+      topMask.classList.toggle('hidden', standardMode);
+      botMask.classList.toggle('hidden', standardMode);
+      modeBtn.textContent = standardMode ? 'Standard' : 'Shield ON';
+    }
+
+    function mountVideoSource(lec) {
+      clearInterval(seekTimer);
+      clearTimeout(fallbackTimer);
+      if (ytPlayer && ytPlayer.destroy) { try { ytPlayer.destroy(); } catch (e) {} ytPlayer = null; }
+
+      const ytMount = document.getElementById('yt-player-mount');
+      const mp4El = document.getElementById('mp4-player-el');
+      mp4El.pause(); mp4El.removeAttribute('src');
+
+      speedIdx = 1;
+      document.getElementById('pl-speed-btn').textContent = '1x';
+      document.getElementById('pl-play-btn').textContent = '⏸ Pause';
+      isPlaying = true;
+
+      const useMP4 = lec.sourceType === 'mp4' || isDirectVideoUrl(lec.sourceUrl);
+      if (useMP4) {
+        playerMode = 'mp4';
+        ytMount.classList.add('hidden');
+        mp4El.classList.remove('hidden');
+        mp4El.src = lec.sourceUrl;
+        mp4El.play().catch(() => { isPlaying = false; document.getElementById('pl-play-btn').textContent = '▶ Play'; });
+        seekTimer = setInterval(syncSeekBar, 500);
+        return;
+      }
+
+      playerMode = 'youtube';
+      mp4El.classList.add('hidden');
+      ytMount.classList.remove('hidden');
+
+      const vid = extractYouTubeId(lec.sourceUrl);
+      if (!vid) { showToast('Invalid YouTube URL or ID', true); return; }
+
+      if (standardMode) {
+        mountDirectIframeFallback(vid, true);
+        return;
+      }
+
+      ytMount.innerHTML = '<div id="yt-iframe-target"></div>';
+      let apiReadyFired = false;
+
+      fallbackTimer = setTimeout(() => {
+        if (!apiReadyFired && currentLec) mountDirectIframeFallback(vid, false);
+      }, 3500);
+
+      loadYouTubeAPI(() => {
+        const isHttp = window.location.protocol.startsWith('http');
+        const playerVars = {
+          enablejsapi: 1, autoplay: 1, controls: 0, modestbranding: 1,
+          rel: 0, iv_load_policy: 3, playsinline: 1, fs: 0, disablekb: 1
+        };
+        if (isHttp && window.location.origin && window.location.origin !== 'null') {
+          playerVars.origin = window.location.origin;
+        }
+
+        ytPlayer = new window.YT.Player('yt-iframe-target', {
+          host: 'https://www.youtube-nocookie.com',
+          videoId: vid,
+          playerVars,
+          events: {
+            onReady: ev => {
+              apiReadyFired = true;
+              clearTimeout(fallbackTimer);
+              try {
+                const ifr = ev.target.getIframe();
+                if (ifr) {
+                  ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+                  ifr.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+                  ifr.setAttribute('allowfullscreen', '');
+                }
+              } catch (e) {}
+              seekTimer = setInterval(syncSeekBar, 500);
+            },
+            onStateChange: ev => {
+              isPlaying = ev.data === window.YT.PlayerState.PLAYING;
+              document.getElementById('pl-play-btn').textContent = isPlaying ? '⏸ Pause' : '▶ Play';
+            }
+          }
+        });
+      });
+    }
+
+    function syncSeekBar() {
+      let cur = 0, dur = 0;
+      if (playerMode === 'mp4') {
+        const v = document.getElementById('mp4-player-el');
+        cur = v.currentTime || 0; dur = v.duration || 0;
+      } else if (ytPlayer && ytPlayer.getCurrentTime) {
+        cur = ytPlayer.getCurrentTime() || 0; dur = ytPlayer.getDuration() || 0;
+      }
+      document.getElementById('pl-cur-time').textContent = formatTimeSec(cur);
+      document.getElementById('pl-dur-time').textContent = formatTimeSec(dur);
+      if (dur > 0) {
+        const pct = Math.min(100, Math.round((cur / dur) * 100));
+        document.getElementById('pl-seek').value = pct;
+        if (currentLec && currentLec.id) progress.watchProgress[currentLec.id] = pct;
+      }
+    }
+
+    function closeVideoPlayer() {
+      clearInterval(seekTimer);
+      clearTimeout(fallbackTimer);
+      saveProgress();
+      if (ytPlayer && ytPlayer.destroy) { try { ytPlayer.destroy(); } catch (e) {} ytPlayer = null; }
+      const mp4El = document.getElementById('mp4-player-el');
+      mp4El.pause(); mp4El.removeAttribute('src');
+      if (document.fullscreenElement) { try { document.exitFullscreen(); } catch (e) {} }
+      document.getElementById('player-overlay').classList.add('hidden');
+      currentLec = null;
+      renderCurrentView();
+    }
+
+    function renderPlayerMeta() {
+      if (!currentLec) return;
+      const lec = currentLec;
+      const done = progress.completedLectures.includes(lec.id);
+      const batchNotes = catalog.notes.filter(n => n.batchId === lec.batchId);
+      const upNext = catalog.lectures.filter(l => l.batchId === lec.batchId && l.id !== lec.id);
+      const displayUpNext = upNext.length ? upNext : catalog.lectures.filter(l => l.id !== lec.id);
+
+      document.getElementById('player-meta-body').innerHTML = `
+        <div class="glass-card p-card stack-sm">
+          <div class="flex-between">
+            <span class="badge badge-accent">${escapeHtml(lec.subject)}</span>
+            ${lec.id ? `<button class="btn-sm tap ${done ? 'btn-green-soft' : 'btn-green'}" data-action="mark-lec-complete" data-id="${lec.id}">${done ? '✓ Completed' : '✓ Mark Completed'}</button>` : ''}
+          </div>
+          <h2 class="text-sm font-extrabold" style="margin:0;">${escapeHtml(lec.title)}</h2>
+          <div class="text-xs text-muted">Educator: <strong>${escapeHtml(lec.educator || 'Faculty')}</strong> • ⏱ ${escapeHtml(lec.duration || 'Live')}</div>
+        </div>
+
+        <div class="segmented">
+          <button class="seg-btn ${playerTab === 'upnext' ? 'active' : ''}" data-action="player-tab" data-id="upnext">Up Next</button>
+          <button class="seg-btn ${playerTab === 'chat' ? 'active' : ''}" data-action="player-tab" data-id="chat">Live Doubt Chat</button>
+          <button class="seg-btn ${playerTab === 'notes' ? 'active' : ''}" data-action="player-tab" data-id="notes">Notes (${batchNotes.length})</button>
+        </div>
+
+        ${playerTab === 'upnext' ? `
+          <div class="stack-sm">
+            ${displayUpNext.map(l => `
+              <button class="glass-card p-card-sm flex-between tap" style="width:100%;text-align:left;" data-action="play-lecture" data-id="${l.id}">
+                <div style="min-width:0;"><div class="text-xs font-extrabold truncate">${escapeHtml(l.title)}</div><div class="text-xxs text-faint">${escapeHtml(l.subject)} • ${escapeHtml(l.duration)}</div></div>
+                <span class="btn-icon">▶</span>
+              </button>
+            `).join('')}
+          </div>
+        ` : playerTab === 'chat' ? `
+          <div class="glass-card p-card stack-sm">
+            <div class="chat-box">
+              ${(lec.chat || []).length === 0 ? `<div class="text-xs text-faint text-center">Ask your doubt in live chat!</div>` : lec.chat.map(c => `
+                <div class="chat-msg ${c.role === 'educator' ? 'educator' : ''}">
+                  <div class="flex-between">
+                    <span class="font-extrabold">${escapeHtml(c.sender)} ${c.role === 'educator' ? '<span class="badge badge-accent">Educator</span>' : ''}</span>
+                    <span class="text-xxs text-faint">${escapeHtml(c.time)}</span>
+                  </div>
+                  <div style="margin-top:3px;">${escapeHtml(c.text)}</div>
+                </div>
+              `).join('')}
+            </div>
+            <form id="pl-chat-form" class="flex-row" autocomplete="off">
+              <input id="pl-chat-inp" class="input-field" required placeholder="Type your doubt..." />
+              <button type="submit" class="btn-primary tap">Send</button>
+            </form>
+          </div>
+        ` : `
+          <div class="stack-sm">
+            ${batchNotes.length === 0 ? `<div class="glass-card p-card text-xs text-faint text-center">No notes attached to this batch yet.</div>` : batchNotes.map(n => `
+              <button class="glass-card p-card-sm flex-between tap" style="width:100%;text-align:left;" data-action="open-note-viewer" data-id="${n.id}">
+                <div style="min-width:0;"><div class="text-xs font-extrabold truncate">${escapeHtml(n.title)}</div><div class="text-xxs text-faint">${escapeHtml(n.subject)}</div></div>
+                <span class="badge badge-accent">Open</span>
+              </button>
+            `).join('')}
+          </div>
+        `}
+      `;
+    }
+
+    let lastTap = 0;
+    document.getElementById('player-shield').addEventListener('click', e => {
+      const now = Date.now();
+      const rect = e.currentTarget.getBoundingClientRect();
+      const isLeft = (e.clientX - rect.left) < rect.width / 2;
+      if (now - lastTap < 300) {
+        playerSkip(isLeft ? -10 : 10);
+        const r = document.getElementById(isLeft ? 'ripple-left' : 'ripple-right');
+        r.classList.add('show');
+        setTimeout(() => r.classList.remove('show'), 450);
+      } else {
+        document.getElementById('player-controls-bar').classList.toggle('hidden');
+      }
+      lastTap = now;
+    });
+
+    document.getElementById('pl-seek').addEventListener('input', e => {
+      const pct = Number(e.target.value) / 100;
+      if (playerMode === 'mp4') {
+        const v = document.getElementById('mp4-player-el');
+        if (v.duration) v.currentTime = v.duration * pct;
+      } else if (ytPlayer && ytPlayer.getDuration) {
+        ytPlayer.seekTo(ytPlayer.getDuration() * pct, true);
+      }
+    });
+
+    function playerTogglePlay() {
+      if (playerMode === 'mp4') {
+        const v = document.getElementById('mp4-player-el');
+        if (v.paused) { v.play(); isPlaying = true; } else { v.pause(); isPlaying = false; }
+      } else if (ytPlayer && ytPlayer.playVideo) {
+        if (isPlaying) { ytPlayer.pauseVideo(); isPlaying = false; } else { ytPlayer.playVideo(); isPlaying = true; }
+      }
+      document.getElementById('pl-play-btn').textContent = isPlaying ? '⏸ Pause' : '▶ Play';
+    }
+
+    function playerSkip(delta) {
+      if (playerMode === 'mp4') {
+        const v = document.getElementById('mp4-player-el');
+        v.currentTime = Math.max(0, (v.currentTime || 0) + delta);
+      } else if (ytPlayer && ytPlayer.getCurrentTime) {
+        ytPlayer.seekTo(Math.max(0, ytPlayer.getCurrentTime() + delta), true);
+      }
+    }
+
+    // =========================================================================
+    // 9. STUDENT PORTAL RENDERERS (5 TABS — ZERO XP / ZERO COINS / ZERO STORE)
+    // =========================================================================
+    function renderStudentDock() {
+      const tabs = [
+        { id: 'study', label: 'Study', icon: 'navStudy' },
+        { id: 'batches', label: 'Batches', icon: 'navBatches' },
+        { id: 'pi', label: 'Pi', icon: 'navPi', badge: 'HUB' },
+        { id: 'tests', label: 'Tests', icon: 'navTests' },
+        { id: 'profile', label: 'Profile', icon: 'navProfile' }
+      ];
+      document.getElementById('student-dock').innerHTML = tabs.map(t => `
+        <button class="dock-btn ${stuTab === t.id ? 'active' : ''}" data-action="stu-tab" data-id="${t.id}">
+          <div class="dock-icon-wrap">
+            ${glassIconSVG(t.icon)}
+            ${t.badge ? `<span class="dock-new-pill">${t.badge}</span>` : ''}
+          </div>
+          <span class="dock-label">${t.label}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderStudentPortal() {
+      applyTheme();
+      renderStudentDock();
+
+      document.getElementById('hdr-app-name').textContent = catalog.settings.appName || 'Studyπ';
+      document.getElementById('hdr-goal-name').textContent = uiPrefs.goal;
+      document.getElementById('hdr-search-wrap').classList.toggle('hidden', stuTab !== 'study');
+
+      const avBtn = document.getElementById('hdr-avatar-btn');
+      if (currentUser) {
+        const init = (currentUser.displayName || currentUser.email || 'S').slice(0, 2).toUpperCase();
+        avBtn.innerHTML = avatarSVG(init, '#4f46e5', '#06b6d4', 32);
+      } else {
+        avBtn.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
+      }
+
+      const lastLec = progress.lastWatchedId ? catalog.lectures.find(l => l.id === progress.lastWatchedId) : null;
+      const rBar = document.getElementById('resume-bar');
+      if (lastLec && !progress.resumeDismissed && stuTab === 'study') {
+        const pct = progress.watchProgress[lastLec.id] || 0;
+        document.getElementById('resume-title').textContent = lastLec.title;
+        document.getElementById('resume-sub').textContent = `${lastLec.subject} • ${pct}% watched`;
+        rBar.classList.remove('hidden');
+      } else {
+        rBar.classList.add('hidden');
+      }
+
+      clearInterval(carouselTimer);
+      const content = document.getElementById('student-content');
+      if (stuTab === 'batches' && activeBatchDetailId) {
+        content.innerHTML = renderBatchDetail(activeBatchDetailId);
+        return;
+      }
+      if (stuTab === 'study') {
+        content.innerHTML = renderStudyHome();
+        bindCarouselAutoSlide();
+      } else if (stuTab === 'batches') content.innerHTML = renderBatchesTab();
+      else if (stuTab === 'pi') content.innerHTML = renderPiHubTab();
+      else if (stuTab === 'tests') content.innerHTML = renderTestsTab();
+      else if (stuTab === 'profile') content.innerHTML = renderProfileTab();
+    }
+
+    function bindCarouselAutoSlide() {
+      const car = document.getElementById('hero-carousel');
+      if (!car || (catalog.banners || []).length <= 1) return;
+      car.addEventListener('scroll', () => {
+        const idx = Math.round(car.scrollLeft / Math.max(1, car.clientWidth));
+        if (idx !== heroIdx) {
+          heroIdx = idx;
+          document.querySelectorAll('.c-dot').forEach((d, i) => d.classList.toggle('active', i === heroIdx));
+        }
+      }, { passive: true });
+      carouselTimer = setInterval(() => {
+        if (stuTab !== 'study' || viewMode !== 'student') return;
+        const count = (catalog.banners || []).length;
+        if (count <= 1) return;
+        heroIdx = (heroIdx + 1) % count;
+        car.scrollTo({ left: heroIdx * car.clientWidth, behavior: 'smooth' });
+        document.querySelectorAll('.c-dot').forEach((d, i) => d.classList.toggle('active', i === heroIdx));
+      }, 5000);
+    }
+
+    function getBatchProgressPct(batchId) {
+      const lecs = catalog.lectures.filter(l => l.batchId === batchId);
+      if (!lecs.length) return 0;
+      const done = lecs.filter(l => progress.completedLectures.includes(l.id)).length;
+      return Math.round((done / lecs.length) * 100);
+    }
+
+    function renderStudyHome() {
+      const filteredBatches = uiPrefs.goal === 'All Goals'
+        ? catalog.batches
+        : catalog.batches.filter(b => b.goal === uiPrefs.goal);
+      const displayBatches = filteredBatches.length ? filteredBatches : catalog.batches;
+
+      return `
+        ${catalog.settings.announcementEnabled && catalog.settings.announcementText && !uiPrefs.announcementDismissed ? `
+          <div class="glass-card p-card-sm flex-between" style="border-left:4px solid var(--accent);">
+            <div class="flex-row" style="min-width:0;flex:1;">
+              <span style="font-size:16px;">📢</span>
+              <div class="text-xs font-bold" style="line-height:1.35;">${escapeHtml(catalog.settings.announcementText)}</div>
+            </div>
+            <button class="btn-icon tap" style="width:26px;height:26px;" data-action="dismiss-announcement" aria-label="Dismiss">✕</button>
+          </div>
+        ` : ''}
+
+        <!-- 8-Item Quick Action Grid with Custom Glossy 3D Glass SVG Icons -->
+        <section class="glass-card p-card">
+          <div class="qa-grid">
+            <button class="qa-item tap" data-action="open-all-classes"><div class="qa-icon-box">${glassIconSVG('classes')}</div><span class="qa-label">All Classes</span></button>
+            <button class="qa-item tap" data-action="stu-tab" data-id="tests"><div class="qa-icon-box">${glassIconSVG('tests')}</div><span class="qa-label">All Tests</span></button>
+            <button class="qa-item tap" data-action="open-doubts-sheet"><div class="qa-icon-box">${glassIconSVG('doubts')}</div><span class="qa-label">My Doubts</span></button>
+            <button class="qa-item tap" data-action="jump-pi" data-id="notes"><div class="qa-icon-box">${glassIconSVG('books')}</div><span class="qa-label">Digital Books</span></button>
+            <button class="qa-item tap" data-action="open-live-classes"><div class="qa-icon-box"><span class="qa-pill" style="background:#ef4444;">LIVE</span>${glassIconSVG('live')}</div><span class="qa-label">Live Now</span></button>
+            <button class="qa-item tap" data-action="jump-pi" data-id="formulas"><div class="qa-icon-box">${glassIconSVG('formulas')}</div><span class="qa-label">Formulas</span></button>
+            <button class="qa-item tap" data-action="stu-tab" data-id="pi"><div class="qa-icon-box">${glassIconSVG('pi')}</div><span class="qa-label">Pi Hub</span></button>
+            <button class="qa-item tap" data-action="jump-pi" data-id="planner"><div class="qa-icon-box">${glassIconSVG('planner')}</div><span class="qa-label">Planner</span></button>
+          </div>
+        </section>
+
+        <!-- Swipeable Hero Carousel with Auto-Slide & Pagination Dots -->
+        ${(catalog.banners || []).length > 0 ? `
+          <section>
+            <div id="hero-carousel" class="hero-carousel">
+              ${catalog.banners.map(bn => `
+                <div class="hero-slide ${bn.theme || 'theme-indigo'}">
+                  <span class="badge" style="background:rgba(255,255,255,0.2);color:#fff;">${escapeHtml(bn.tag || 'FEATURED')}</span>
+                  <h2 class="text-lg font-extrabold" style="margin:8px 0 4px;">${escapeHtml(bn.title)}</h2>
+                  <p class="text-xs" style="margin:0 0 12px;opacity:0.92;">${escapeHtml(bn.sub)}</p>
+                  <button class="btn-soft btn-sm tap" style="background:#fff;color:#0f172a;" data-action="${bn.actionType === 'lecture' ? 'play-lecture' : (bn.actionType === 'batch' ? 'open-batch-detail' : 'stu-tab')}" data-id="${escapeHtml(bn.actionId)}">${escapeHtml(bn.btnText || 'Open')} →</button>
+                </div>
+              `).join('')}
+            </div>
+            <div class="carousel-dots">
+              ${catalog.banners.map((_, i) => `<span class="c-dot ${i === heroIdx ? 'active' : ''}"></span>`).join('')}
+            </div>
+          </section>
+        ` : ''}
+
+        <!-- Upcoming / Live Classes -->
+        <section class="stack-sm">
+          <div class="flex-between">
+            <h3 class="text-sm font-extrabold" style="margin:0;">Upcoming &amp; Live Classes (${catalog.lectures.length})</h3>
+            <button class="text-xs font-extrabold text-accent tap" data-action="open-all-classes">View All ›</button>
+          </div>
+          ${catalog.lectures.slice(0, 4).map(lec => `
+            <button class="glass-card p-card-sm flex-row tap" style="width:100%;text-align:left;" data-action="play-lecture" data-id="${lec.id}">
+              <div class="lec-thumb-wrap">
+                <img src="${getLectureThumb(lec)}" alt="${escapeHtml(lec.title)}" onerror="this.onerror=null;this.src='${FALLBACK_THUMB_URI}'" />
+                <div class="lec-play-badge">▶</div>
+              </div>
+              <div style="min-width:0;flex:1;">
+                <div class="flex-row" style="gap:6px;">
+                  ${lec.isLive ? `<span class="badge badge-red"><span class="pulse-red"></span> LIVE NOW</span>` : `<span class="text-xxs font-extrabold text-muted">Recorded</span>`}
+                  <span class="text-xxs text-faint">• ${escapeHtml(lec.subject)}</span>
+                </div>
+                <div class="text-xs font-extrabold truncate" style="margin-top:3px;">${escapeHtml(lec.title)}</div>
+                <div class="text-xxs text-faint">By ${escapeHtml(lec.educator)} • ${escapeHtml(lec.duration)}</div>
+              </div>
+            </button>
+          `).join('')}
+        </section>
+
+        <!-- Popular Batches -->
+        <section class="stack-sm">
+          <div class="flex-between">
+            <h3 class="text-sm font-extrabold" style="margin:0;">Popular Batches</h3>
+            <button class="text-xs font-extrabold text-accent tap" data-action="stu-tab" data-id="batches">All Batches ›</button>
+          </div>
+          ${displayBatches.map(b => renderBatchCard(b)).join('')}
+        </section>
+      `;
+    }
+
+    function renderBatchCard(b) {
+      const unlocked = isBatchUnlocked(b);
+      const pct = getBatchProgressPct(b.id);
+      return `
+        <div class="glass-card tap" style="overflow:hidden;" data-action="open-batch-detail" data-id="${b.id}">
+          <div class="${b.theme || 'theme-indigo'}" style="padding:15px;color:#fff;${b.bannerImg ? `background-image:linear-gradient(rgba(15,23,42,0.55),rgba(15,23,42,0.75)),url('${escapeHtml(b.bannerImg)}');background-size:cover;background-position:center;` : ''}">
+            <div class="flex-between">
+              <span class="badge" style="background:rgba(255,255,255,0.22);color:#fff;">${escapeHtml(b.goal)}</span>
+              <span class="badge" style="background:rgba(0,0,0,0.3);color:#fff;">${unlocked ? '🔓 Unlocked' : '🔒 Access Code'}</span>
+            </div>
+            <h3 class="text-lg font-extrabold" style="margin:8px 0 3px;">${escapeHtml(b.name)}</h3>
+            <div class="text-xxs" style="opacity:0.9;">By ${escapeHtml(b.educator)}</div>
+          </div>
+          <div class="p-card-sm stack-sm">
+            <div class="flex-row" style="flex-wrap:wrap;gap:6px;">
+              <span class="badge badge-muted">${escapeHtml(b.language || 'Hinglish')}</span>
+              <span class="badge badge-muted">${escapeHtml(b.tag || 'Full Syllabus')}</span>
+            </div>
+            <div>
+              <div class="flex-between text-xxs text-faint" style="margin-bottom:4px;"><span>Course Progress</span><span>${pct}%</span></div>
+              <div class="prog-track"><div class="prog-fill" style="width:${pct}%;"></div></div>
+            </div>
+            <div class="flex-between">
+              <span class="text-xs font-extrabold ${Number(b.price) === 0 ? 'text-green' : 'text-accent'}">${Number(b.price) === 0 ? 'FREE BATCH' : '₹' + b.price + ' / Full Course'}</span>
+              <span class="btn-accent-soft btn-sm">${unlocked ? 'Open Batch ›' : 'Unlock ›'}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBatchesTab() {
+      const list = batchFilter === 'All Goals' ? catalog.batches : catalog.batches.filter(b => b.goal === batchFilter);
+      return `
+        <div class="pill-row">
+          ${GOALS_LIST.map(f => `<button class="pill-btn tap ${batchFilter === f ? 'active' : ''}" data-action="set-batch-filter" data-id="${escapeHtml(f)}">${escapeHtml(f)}</button>`).join('')}
+        </div>
+        <div class="stack-md">
+          ${list.length === 0 ? `<div class="glass-card p-card text-xs text-faint text-center">No batches found for ${escapeHtml(batchFilter)}.</div>` : list.map(b => renderBatchCard(b)).join('')}
+        </div>
+      `;
+    }
+
+    function renderBatchDetail(batchId) {
+      const b = catalog.batches.find(x => x.id === batchId);
+      if (!b) { activeBatchDetailId = null; return renderBatchesTab(); }
+      const unlocked = isBatchUnlocked(b);
+      const enrolled = (progress.enrolledBatches || []).includes(b.id);
+      const lecs = catalog.lectures.filter(l => l.batchId === b.id);
+      const notes = catalog.notes.filter(n => n.batchId === b.id);
+      const subjects = ['All', ...Array.from(new Set([...lecs.map(l => l.subject), ...notes.map(n => n.subject)]))];
+
+      const filteredLecs = batchDetailSubj === 'All' ? lecs : lecs.filter(l => l.subject === batchDetailSubj);
+      const filteredNotes = batchDetailSubj === 'All' ? notes : notes.filter(n => n.subject === batchDetailSubj);
+
+      return `
+        <button class="btn-soft btn-sm tap" style="align-self:flex-start;" data-action="close-batch-detail">← Back to Batches</button>
+        <div class="glass-card" style="overflow:hidden;">
+          <div class="${b.theme || 'theme-indigo'}" style="padding:16px;color:#fff;">
+            <h2 class="text-lg font-extrabold" style="margin:0 0 4px;">${escapeHtml(b.name)}</h2>
+            <p class="text-xs" style="margin:0 0 10px;opacity:0.92;">${escapeHtml(b.desc)}</p>
+            <div class="flex-row">
+              ${!unlocked
+                ? `<button class="btn-soft btn-sm tap" style="background:#fff;color:#0f172a;" data-action="open-unlock-batch" data-id="${b.id}">🔑 Unlock with Code</button>`
+                : `<button class="btn-soft btn-sm tap" style="background:${enrolled ? 'rgba(16,185,129,0.9)' : '#fff'};color:${enrolled ? '#fff' : '#0f172a'};" data-action="toggle-enroll-batch" data-id="${b.id}">${enrolled ? '✓ Enrolled' : '+ Enroll Free'}</button>`}
+            </div>
+          </div>
+        </div>
+
+        <div class="pill-row">
+          ${subjects.map(s => `<button class="pill-btn tap ${batchDetailSubj === s ? 'active' : ''}" data-action="set-batch-subj" data-id="${escapeHtml(s)}">${escapeHtml(s)}</button>`).join('')}
+        </div>
+
+        <h3 class="text-sm font-extrabold" style="margin:0;">🎬 Lectures (${filteredLecs.length})</h3>
+        <div class="stack-sm">
+          ${filteredLecs.length === 0 ? `<div class="glass-card p-card text-xs text-faint text-center">No lectures in this subject yet.</div>` : filteredLecs.map(l => {
+            const done = progress.completedLectures.includes(l.id);
+            return `
+              <button class="glass-card p-card-sm flex-between tap" style="width:100%;text-align:left;" data-action="play-lecture" data-id="${l.id}">
+                <div style="min-width:0;">
+                  <div class="flex-row" style="gap:5px;">
+                    ${l.isLive ? `<span class="badge badge-red"><span class="pulse-red"></span> LIVE</span>` : ''}
+                    ${done ? `<span class="badge badge-green">✓ Completed</span>` : ''}
+                  </div>
+                  <div class="text-xs font-extrabold truncate" style="margin-top:2px;">${escapeHtml(l.title)}</div>
+                  <div class="text-xxs text-faint">${escapeHtml(l.subject)} • ${escapeHtml(l.duration)}</div>
+                </div>
+                <span class="btn-icon">${unlocked || l.freePreview ? '▶' : '🔒'}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        <h3 class="text-sm font-extrabold" style="margin:0;">📄 Batch Notes (${filteredNotes.length})</h3>
+        <div class="stack-sm">
+          ${filteredNotes.length === 0 ? `<div class="glass-card p-card text-xs text-faint text-center">No notes in this subject yet.</div>` : filteredNotes.map(n => `
+            <button class="glass-card p-card-sm flex-between tap" style="width:100%;text-align:left;" data-action="open-note-viewer" data-id="${n.id}">
+              <div style="min-width:0;"><div class="text-xs font-extrabold truncate">${escapeHtml(n.title)}</div><div class="text-xxs text-faint">${escapeHtml(n.subject)}</div></div>
+              <span class="badge badge-accent">View</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. PI (π) STUDY HUB (NOTES, POMODORO, FORMULAS, PLANNER)
+    // =========================================================================
+    let pomoTotal = 25 * 60, pomoSec = 25 * 60, pomoRunning = false, pomoInt = null, pomoSessionsDone = 0;
+
+    function renderPiHubTab() {
+      const noteSubjs = ['All', ...Array.from(new Set(catalog.notes.map(n => n.subject)))];
+      const filteredNotes = noteSubjFilter === 'All' ? catalog.notes : catalog.notes.filter(n => n.subject === noteSubjFilter);
+
+      const formSubjs = ['All', ...Array.from(new Set((catalog.formulas || []).map(f => f.subject)))];
+      const filteredForms = formulaSubjFilter === 'All' ? (catalog.formulas || []) : (catalog.formulas || []).filter(f => f.subject === formulaSubjFilter);
+
+      const r = 56, circ = 2 * Math.PI * r;
+      const dashOffset = circ * (1 - pomoSec / pomoTotal);
+      const tasks = progress.plannerTasks || [];
+      const doneTasks = tasks.filter(t => t.done).length;
+
+      return `
+        <div class="segmented">
+          <button class="seg-btn ${piSubTab === 'notes' ? 'active' : ''}" data-action="pi-tab" data-id="notes">Notes</button>
+          <button class="seg-btn ${piSubTab === 'pomodoro' ? 'active' : ''}" data-action="pi-tab" data-id="pomodoro">Pomodoro</button>
+          <button class="seg-btn ${piSubTab === 'formulas' ? 'active' : ''}" data-action="pi-tab" data-id="formulas">Formulas</button>
+          <button class="seg-btn ${piSubTab === 'planner' ? 'active' : ''}" data-action="pi-tab" data-id="planner">Planner</button>
+        </div>
+
+        ${piSubTab === 'notes' ? `
+          <div class="pill-row">
+            ${noteSubjs.map(s => `<button class="pill-btn tap ${noteSubjFilter === s ? 'active' : ''}" data-action="set-note-subj" data-id="${escapeHtml(s)}">${escapeHtml(s)}</button>`).join('')}
+          </div>
+          <div class="stack-sm">
+            ${filteredNotes.map(n => `
+              <button class="glass-card p-card-sm flex-between tap" style="width:100%;text-align:left;" data-action="open-note-viewer" data-id="${n.id}">
+                <div style="min-width:0;">
+                  <span class="badge badge-purple">${escapeHtml(n.subject)}</span>
+                  <div class="text-xs font-extrabold truncate" style="margin-top:4px;">${escapeHtml(n.title)}</div>
+                  <div class="text-xxs text-faint">${(n.noteType || 'pdf').toUpperCase()} • ${n.allowDownload ? 'Download Allowed' : 'View-Only'}</div>
+                </div>
+                <span class="badge badge-accent">Open</span>
+              </button>
+            `).join('')}
+          </div>
+        ` : piSubTab === 'pomodoro' ? `
+          <div class="glass-card p-card text-center stack-md">
+            <div class="flex-row" style="justify-content:center;">
+              <button class="pill-btn tap ${pomoTotal === 1500 ? 'active' : ''}" data-action="pomo-preset" data-id="25">25m Focus</button>
+              <button class="pill-btn tap ${pomoTotal === 3000 ? 'active' : ''}" data-action="pomo-preset" data-id="50">50m Deep</button>
+              <button class="pill-btn tap ${pomoTotal === 300 ? 'active' : ''}" data-action="pomo-preset" data-id="5">5m Break</button>
+            </div>
+            <div style="position:relative;width:140px;height:140px;margin:0 auto;">
+              <svg width="140" height="140" viewBox="0 0 140 140" style="transform:rotate(-90deg);">
+                <circle cx="70" cy="70" r="${r}" fill="none" stroke="var(--glass-input)" stroke-width="10"/>
+                <circle id="pomo-ring" cx="70" cy="70" r="${r}" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${dashOffset}"/>
+              </svg>
+              <div id="pomo-display" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;">${formatTimeSec(pomoSec)}</div>
+            </div>
+            <div class="flex-row" style="justify-content:center;">
+              <button class="btn-primary tap" data-action="pomo-toggle">${pomoRunning ? '⏸ Pause' : '▶ Start Focus'}</button>
+              <button class="btn-soft tap" data-action="pomo-reset">↻ Reset</button>
+            </div>
+            <div class="text-xs font-bold text-muted">Completed Sessions Today: <span class="text-accent">${pomoSessionsDone}</span></div>
+          </div>
+        ` : piSubTab === 'formulas' ? `
+          <div class="pill-row">
+            ${formSubjs.map(s => `<button class="pill-btn tap ${formulaSubjFilter === s ? 'active' : ''}" data-action="set-form-subj" data-id="${escapeHtml(s)}">${escapeHtml(s)}</button>`).join('')}
+          </div>
+          <div class="stack-sm">
+            ${filteredForms.map(f => `
+              <div class="glass-card p-card stack-sm">
+                <div class="flex-between">
+                  <span class="text-sm font-extrabold">${escapeHtml(f.title)}</span>
+                  <span class="badge badge-amber">${escapeHtml(f.subject)}</span>
+                </div>
+                <div style="background:var(--glass-input);padding:12px;border-radius:14px;white-space:pre-wrap;font-size:12.5px;line-height:1.55;">${escapeHtml(f.content)}</div>
+              </div>
+            `).join('')}
+          </div>
+        ` : `
+          <div class="glass-card p-card stack-md">
+            <div class="flex-between">
+              <h3 class="text-sm font-extrabold" style="margin:0;">Daily Study Planner</h3>
+              <span class="badge badge-green">${doneTasks}/${tasks.length} Done</span>
+            </div>
+            <form id="planner-add-form" class="flex-row" autocomplete="off">
+              <input id="planner-inp" class="input-field" required placeholder="Add study task (e.g., Solve 20 Physics PYQs)..." />
+              <button type="submit" class="btn-primary tap">Add</button>
+            </form>
+            <div class="stack-sm">
+              ${tasks.length === 0 ? `<div class="text-xs text-faint text-center">No tasks yet. Add your first study goal!</div>` : tasks.map(t => `
+                <div class="flex-between" style="background:var(--glass-input);padding:10px 12px;border-radius:14px;">
+                  <button class="flex-row tap" style="flex:1;text-align:left;" data-action="toggle-plan-task" data-id="${t.id}">
+                    <span style="font-size:16px;">${t.done ? '✅' : '⬜'}</span>
+                    <span class="text-xs font-bold" style="${t.done ? 'text-decoration:line-through;opacity:0.6;' : ''}">${escapeHtml(t.text)}</span>
+                  </button>
+                  <button class="btn-red-soft btn-sm tap" data-action="del-plan-task" data-id="${t.id}">✕</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `}
+      `;
+    }
+
+    // =========================================================================
+    // 11. INTERACTIVE MCQ TEST SERIES (+4 / -1 MARKING & PALETTE)
+    // =========================================================================
+    let activeTest = null, testQIdx = 0, testAnswers = {}, testMarked = {}, testSecLeft = 0, testInt = null, testSubmitted = false;
+
+    function renderTestsTab() {
+      if (activeTest) return renderActiveTestUI();
+      return `
+        <h2 class="text-sm font-extrabold" style="margin:0;">Interactive MCQ Test Series (${catalog.tests.length})</h2>
+        <div class="stack-sm">
+          ${catalog.tests.map(t => `
+            <div class="glass-card p-card stack-sm">
+              <div class="flex-between">
+                <span class="badge badge-accent">${t.questions.length} Questions • ${t.durationMin} Min</span>
+                <span class="badge badge-green">+4 / -1 Marking</span>
+              </div>
+              <div class="text-sm font-extrabold">${escapeHtml(t.title)}</div>
+              <button class="btn-primary w-full tap" data-action="start-test" data-id="${t.id}">Attempt Test →</button>
+            </div>
+          `).join('')}
+        </div>
+        ${(progress.testResults || []).length > 0 ? `
+          <div class="glass-card p-card stack-sm">
+            <h3 class="text-sm font-extrabold" style="margin:0;">Recent Test History</h3>
+            ${progress.testResults.slice(0, 5).map(r => `
+              <div class="flex-between text-xs" style="background:var(--glass-input);padding:9px 12px;border-radius:12px;">
+                <span class="font-bold truncate">${escapeHtml(r.title)}</span>
+                <span class="badge badge-green">Score: ${r.score} (${r.acc}%)</span>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function renderActiveTestUI() {
+      const t = activeTest;
+      if (testSubmitted) {
+        let correct = 0, wrong = 0, skipped = 0;
+        t.questions.forEach((q, i) => {
+          if (testAnswers[i] == null) skipped++;
+          else if (testAnswers[i] === q.ans) correct++;
+          else wrong++;
+        });
+        const score = correct * 4 - wrong;
+        const maxScore = t.questions.length * 4;
+        const acc = (correct + wrong) > 0 ? Math.round((correct / (correct + wrong)) * 100) : 0;
+
+        return `
+          <div class="glass-card p-card text-center stack-md">
+            <span class="badge badge-green" style="align-self:center;">Test Completed</span>
+            <h2 class="text-lg font-extrabold" style="margin:0;">${escapeHtml(t.title)}</h2>
+            <div class="grid-3">
+              <div style="background:var(--accent-soft);padding:10px;border-radius:14px;"><div class="text-xl font-extrabold text-accent">${score}/${maxScore}</div><div class="text-xxs font-bold">Score (+4/-1)</div></div>
+              <div style="background:var(--green-soft);padding:10px;border-radius:14px;"><div class="text-xl font-extrabold text-green">${acc}%</div><div class="text-xxs font-bold">Accuracy</div></div>
+              <div style="background:var(--amber-soft);padding:10px;border-radius:14px;"><div class="text-sm font-extrabold">${correct}✓ ${wrong}✕ ${skipped}–</div><div class="text-xxs font-bold">C / W / Skip</div></div>
+            </div>
+            <button class="btn-primary w-full tap" data-action="exit-test">Back to All Tests</button>
+          </div>
+          <div class="stack-sm">
+            <h3 class="text-sm font-extrabold" style="margin:0;">Answer Key &amp; Explanations</h3>
+            ${t.questions.map((q, i) => `
+              <div class="glass-card p-card-sm stack-sm">
+                <div class="text-xs font-extrabold">Q${i + 1}. ${escapeHtml(q.q)}</div>
+                <div class="text-xxs font-bold ${testAnswers[i] === q.ans ? 'text-green' : (testAnswers[i] == null ? 'text-faint' : 'text-red')}">Your Answer: ${testAnswers[i] != null ? escapeHtml(q.opts[testAnswers[i]]) : 'Skipped'}</div>
+                <div class="text-xxs text-green font-bold">Correct Answer: ${escapeHtml(q.opts[q.ans])}</div>
+                <div class="text-xxs text-muted">${escapeHtml(q.exp)}</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      const q = t.questions[testQIdx];
+      return `
+        <div class="glass-card p-card-sm flex-between">
+          <span class="text-xs font-extrabold truncate">${escapeHtml(t.title)}</span>
+          <div class="flex-row">
+            <button class="btn-soft btn-sm tap" data-action="open-test-palette">Palette</button>
+            <span id="test-timer-pill" class="badge badge-red">⏱ ${formatTimeSec(testSecLeft)}</span>
+          </div>
+        </div>
+        <div class="pill-row">
+          ${t.questions.map((_, i) => {
+            const cls = i === testQIdx ? 'active' : (testMarked[i] ? 'marked' : (testAnswers[i] != null ? 'answered' : ''));
+            return `<button class="pill-btn ${cls}" data-action="test-jump" data-id="${i}">Q${i + 1}${testMarked[i] ? '★' : (testAnswers[i] != null ? '✓' : '')}</button>`;
+          }).join('')}
+        </div>
+        <div class="glass-card p-card stack-md">
+          <div class="text-sm font-extrabold">Q${testQIdx + 1}. ${escapeHtml(q.q)}</div>
+          <div class="stack-sm">
+            ${q.opts.map((opt, idx) => `<button class="opt-btn tap ${testAnswers[testQIdx] === idx ? 'selected' : ''}" data-action="test-select" data-id="${idx}">${String.fromCharCode(65 + idx)}. ${escapeHtml(opt)}</button>`).join('')}
+          </div>
+          <div class="flex-between">
+            <button class="btn-soft btn-sm tap" data-action="test-clear-resp">Clear Response</button>
+            <button class="btn-amber-soft btn-sm tap" data-action="test-toggle-mark">${testMarked[testQIdx] ? '★ Marked' : '☆ Mark for Review'}</button>
+          </div>
+          <div class="flex-between">
+            <button class="btn-soft tap" data-action="test-prev" ${testQIdx === 0 ? 'disabled' : ''}>← Prev</button>
+            ${testQIdx < t.questions.length - 1
+              ? `<button class="btn-primary tap" data-action="test-next">Next →</button>`
+              : `<button class="btn-green tap" data-action="confirm-submit-test">Submit Test ✓</button>`}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 12. PROFILE & SETTINGS TAB
+    // =========================================================================
+    function renderProfileTab() {
+      const displayName = currentUser ? (currentUser.displayName || currentUser.email.split('@')[0]) : 'Guest Learner';
+      const displayEmail = currentUser ? currentUser.email : 'Sign in to sync your study progress';
+      const bmLecs = catalog.lectures.filter(l => (progress.bookmarks || []).includes(l.id));
+
+      return `
+        <section class="glass-card p-card stack-md">
+          <div class="flex-between">
+            <div class="flex-row">
+              ${avatarSVG(currentUser ? displayName.slice(0, 2).toUpperCase() : 'G', '#4f46e5', '#06b6d4', 48)}
+              <div style="min-width:0;">
+                <div class="text-sm font-extrabold truncate">${escapeHtml(displayName)}</div>
+                <div class="text-xxs text-muted truncate">${escapeHtml(displayEmail)}</div>
+                <div class="flex-row" style="margin-top:4px;gap:5px;">
+                  <span class="badge ${currentUser ? 'badge-green' : 'badge-amber'}">${currentUser ? 'Signed In' : 'Guest Mode'}</span>
+                  ${adminRole ? `<span class="badge badge-purple">${adminRole === 'Owner' ? '👑 Primary Owner' : '🛡️ Co-Admin'}</span>` : ''}
+                </div>
+              </div>
+            </div>
+            ${currentUser
+              ? `<button class="btn-accent-soft btn-sm tap" data-action="open-edit-profile">Edit Name</button>`
+              : `<button class="btn-primary btn-sm tap" data-action="open-auth-modal">Sign In / Create Account</button>`}
+          </div>
+          <div class="grid-3">
+            <div style="background:var(--glass-input);padding:10px;border-radius:14px;text-align:center;"><div class="text-lg font-extrabold text-accent">${(progress.enrolledBatches || []).length}</div><div class="text-xxs text-faint font-bold">Enrolled</div></div>
+            <div style="background:var(--glass-input);padding:10px;border-radius:14px;text-align:center;"><div class="text-lg font-extrabold text-green">${(progress.completedLectures || []).length}</div><div class="text-xxs text-faint font-bold">Completed</div></div>
+            <div style="background:var(--glass-input);padding:10px;border-radius:14px;text-align:center;"><div class="text-lg font-extrabold">${(progress.testResults || []).length}</div><div class="text-xxs text-faint font-bold">Tests</div></div>
+          </div>
+        </section>
+
+        ${bmLecs.length > 0 ? `
+          <section class="glass-card p-card stack-sm">
+            <h3 class="text-sm font-extrabold" style="margin:0;">★ Bookmarked Lectures</h3>
+            ${bmLecs.map(l => `
+              <button class="flex-between tap" style="width:100%;text-align:left;background:var(--glass-input);padding:9px 12px;border-radius:12px;" data-action="play-lecture" data-id="${l.id}">
+                <span class="text-xs font-bold truncate">${escapeHtml(l.title)}</span>
+                <span class="badge badge-accent">▶ Play</span>
+              </button>
+            `).join('')}
+          </section>
+        ` : ''}
+
+        <!-- Prominent Admin Studio Login / Open Card -->
+        <section class="glass-card p-card flex-between tap" style="border:1.5px solid var(--accent-soft);" data-action="open-admin-login">
+          <div class="flex-row">
+            <div class="btn-icon" style="background:var(--accent-soft);color:var(--accent);width:42px;height:42px;font-size:18px;">🛡️</div>
+            <div>
+              <div class="text-sm font-extrabold text-accent">${adminRole ? 'Open Admin Studio' : 'Admin Studio Login'}</div>
+              <div class="text-xxs text-faint">${adminRole ? `Signed in as ${adminRole}` : 'Authorized Owner & Co-Admin Access'}</div>
+            </div>
+          </div>
+          <span class="badge badge-accent">${adminRole ? 'Open ›' : 'Sign In ›'}</span>
+        </section>
+
+        <!-- Preferences -->
+        <div class="glass-card" style="overflow:hidden;">
+          <button class="settings-row tap" data-action="open-goal-switcher">
+            <div><div class="text-sm font-extrabold">Target Goal</div><div class="text-xxs text-faint">${escapeHtml(uiPrefs.goal)}</div></div>
+            <span class="badge badge-accent">Change</span>
+          </button>
+          <div class="settings-row">
+            <div><div class="text-sm font-extrabold">Android 10+ Smooth / Lite Mode</div><div class="text-xxs text-faint">Disables backdrop blur for 60fps zero-lag speed</div></div>
+            <div class="ios-switch ${uiPrefs.liteMode ? 'active' : ''}" data-action="toggle-lite"><div class="ios-switch-thumb"></div></div>
+          </div>
+          <div class="settings-row">
+            <div><div class="text-sm font-extrabold">Dark Glass Theme</div><div class="text-xxs text-faint">Deep midnight frosted UI</div></div>
+            <div class="ios-switch ${uiPrefs.darkMode ? 'active' : ''}" data-action="toggle-dark"><div class="ios-switch-thumb"></div></div>
+          </div>
+          <div class="settings-row">
+            <div><div class="text-sm font-extrabold">Local Cache &amp; Storage</div><div class="text-xxs text-faint">${getStorageUsageKB()} KB used on device</div></div>
+            <button class="btn-soft btn-sm tap" data-action="clear-local-cache">Clear Cache</button>
+          </div>
+          ${currentUser ? `<button class="settings-row tap" data-action="student-logout"><div class="text-sm font-extrabold text-red">🚪 Sign Out</div><span class="text-red font-bold">›</span></button>` : ''}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 13. SECURE AUTH MODALS (ZERO PRE-FILL, STRICT FIREBASE AUTH)
+    // =========================================================================
+    function openStudentAuthModal(defaultMode = 'login') {
+      openSheet('Studyπ Student Account', `
+        <div class="text-center" style="margin-bottom:10px;">
+          ${getStudyPiLogoSVG(54)}
+          <div class="text-xs text-faint" style="margin-top:6px;">Sync your batches, progress &amp; test history</div>
+        </div>
+        <div class="segmented" style="margin-bottom:12px;">
+          <button type="button" id="am-tab-login" class="seg-btn ${defaultMode === 'login' ? 'active' : ''}">Sign In</button>
+          <button type="button" id="am-tab-reg" class="seg-btn ${defaultMode === 'register' ? 'active' : ''}">Register</button>
+        </div>
+        <form id="stu-auth-form" data-mode="${defaultMode}" autocomplete="off" class="stack-sm">
+          <div id="am-reg-fields" class="stack-sm ${defaultMode === 'register' ? '' : 'hidden'}">
+            <input id="au-name" data-clear-on-open="1" class="input-field" autocomplete="off" value="" placeholder="Full Name" />
+          </div>
+          <input id="au-email" data-clear-on-open="1" class="input-field" type="email" autocomplete="off" value="" required placeholder="Enter Email Address" />
+          <div class="pass-wrap">
+            <input id="au-pass" data-clear-on-open="1" class="input-field" type="password" autocomplete="new-password" value="" required minlength="6" placeholder="Enter Password (min 6 chars)" />
+            <button type="button" class="pass-toggle tap" data-toggle-pass="au-pass">Show</button>
+          </div>
+          <div id="am-forgot-row" class="flex-between ${defaultMode === 'register' ? 'hidden' : ''}">
+            <span class="text-xxs text-faint">Firebase Auth</span>
+            <button type="button" id="stu-forgot-btn" class="text-xxs font-extrabold text-accent tap">Forgot Password? Send Reset Email</button>
+          </div>
+          <div id="stu-auth-alert" class="auth-alert hidden"></div>
+          <button type="submit" id="am-submit-btn" class="btn-primary w-full tap">${defaultMode === 'register' ? 'Create Account' : 'Sign In'}</button>
+        </form>
+      `);
+
+      document.getElementById('am-tab-login').onclick = () => {
+        document.getElementById('stu-auth-form').dataset.mode = 'login';
+        document.getElementById('am-tab-login').classList.add('active');
+        document.getElementById('am-tab-reg').classList.remove('active');
+        document.getElementById('am-reg-fields').classList.add('hidden');
+        document.getElementById('am-forgot-row').classList.remove('hidden');
+        document.getElementById('am-submit-btn').textContent = 'Sign In';
+        document.getElementById('stu-auth-alert').classList.add('hidden');
+      };
+      document.getElementById('am-tab-reg').onclick = () => {
+        document.getElementById('stu-auth-form').dataset.mode = 'register';
+        document.getElementById('am-tab-reg').classList.add('active');
+        document.getElementById('am-tab-login').classList.remove('active');
+        document.getElementById('am-reg-fields').classList.remove('hidden');
+        document.getElementById('am-forgot-row').classList.add('hidden');
+        document.getElementById('am-submit-btn').textContent = 'Create Account';
+        document.getElementById('stu-auth-alert').classList.add('hidden');
+      };
+      document.getElementById('stu-forgot-btn').onclick = async () => {
+        const email = document.getElementById('au-email').value.trim().toLowerCase();
+        const box = document.getElementById('stu-auth-alert');
+        if (!email || !email.includes('@')) { box.className = 'auth-alert err'; box.textContent = 'Enter your email address first.'; return; }
+        try {
+          await sendPasswordResetEmail(auth, email);
+          box.className = 'auth-alert ok'; box.textContent = `Password reset email sent to ${email}!`;
+        } catch (err) { box.className = 'auth-alert err'; box.textContent = err.message || 'Could not send reset email.'; }
+      };
+    }
+
+    function openAdminLoginModal() {
+      if (currentUser && adminRole) {
+        viewMode = 'admin';
+        document.getElementById('student-shell').classList.add('hidden');
+        document.getElementById('admin-shell').classList.remove('hidden');
+        renderAdminPanel();
+        loadAdminTeamFromCloud();
+        return;
+      }
+
+      openSheet('Admin Login', `
+        <div class="text-center" style="margin-bottom:12px;">
+          <div style="display:inline-block;">${getStudyPiLogoSVG(58)}</div>
+          <div class="text-sm font-extrabold" style="margin-top:8px;">Studyπ</div>
+          <div class="text-xs text-faint">Authorized Owner &amp; Co-Admin Access</div>
+        </div>
+        <form id="adm-login-form" autocomplete="off" class="stack-sm">
+          <div>
+            <label class="field-label" for="al-email">Admin Email</label>
+            <input id="al-email" data-clear-on-open="1" class="input-field" type="email" autocomplete="off" value="" required placeholder="Enter authorized Gmail" />
+          </div>
+          <div>
+            <label class="field-label" for="al-pass">Password</label>
+            <div class="pass-wrap">
+              <input id="al-pass" data-clear-on-open="1" class="input-field" type="password" autocomplete="new-password" value="" required placeholder="Enter password" />
+              <button type="button" class="pass-toggle tap" data-toggle-pass="al-pass">Show</button>
+            </div>
+          </div>
+          <div class="flex-between">
+            <span class="text-xxs text-faint">Owner &amp; Staff Only</span>
+            <button type="button" id="adm-forgot-btn" class="text-xxs font-extrabold text-accent tap">Forgot Password? Send Reset Email</button>
+          </div>
+          <div id="adm-auth-alert" class="auth-alert hidden"></div>
+          <button id="adm-submit-btn" type="submit" class="btn-primary w-full tap">Sign In to Admin Panel</button>
+        </form>
+      `);
+
+      document.getElementById('adm-forgot-btn').onclick = async () => {
+        const email = document.getElementById('al-email').value.trim().toLowerCase();
+        const box = document.getElementById('adm-auth-alert');
+        if (!email || !email.includes('@')) { box.className = 'auth-alert err'; box.textContent = 'Enter your Admin Gmail first.'; return; }
+        try {
+          await sendPasswordResetEmail(auth, email);
+          box.className = 'auth-alert ok'; box.textContent = `Password reset email sent to ${email}!`;
+        } catch (err) { box.className = 'auth-alert err'; box.textContent = err.message || 'Could not send reset email.'; }
+      };
+    }
+
+    // =========================================================================
+    // 14. FULL-ACCESS 6-TAB MULTI-ADMIN STUDIO
+    // =========================================================================
+    function renderAdminPanel() {
+      applyTheme();
+      document.getElementById('adm-role-pill').textContent = adminRole === 'Owner' ? '👑 Primary Owner' : '🛡️ Co-Admin';
+      document.querySelectorAll('#admin-shell .dock-btn').forEach(b => b.classList.toggle('active', b.dataset.id === admTab));
+
+      const c = document.getElementById('admin-content');
+      if (admTab === 'overview') c.innerHTML = renderAdmOverview();
+      else if (admTab === 'batches') c.innerHTML = renderAdmBatches();
+      else if (admTab === 'lectures') c.innerHTML = renderAdmLectures();
+      else if (admTab === 'notes') c.innerHTML = renderAdmNotesTests();
+      else if (admTab === 'team') c.innerHTML = renderAdmTeam();
+      else if (admTab === 'cloud') c.innerHTML = renderAdmCloud();
+    }
+
+    function renderAdmOverview() {
+      const s = catalog.settings;
+      return `
+        <div class="grid-3">
+          <div class="glass-card p-card-sm text-center"><div class="text-lg font-extrabold text-accent">${catalog.batches.length}</div><div class="text-xxs text-faint font-bold">Batches</div></div>
+          <div class="glass-card p-card-sm text-center"><div class="text-lg font-extrabold">${catalog.lectures.length}</div><div class="text-xxs text-faint font-bold">Lectures</div></div>
+          <div class="glass-card p-card-sm text-center"><div class="text-lg font-extrabold text-green">${catalog.notes.length + catalog.tests.length}</div><div class="text-xxs text-faint font-bold">Notes/Tests</div></div>
+        </div>
+
+        <section class="glass-card p-card stack-sm">
+          <div class="flex-between">
+            <h3 class="text-sm font-extrabold" style="margin:0;">🏠 App Branding &amp; Announcement</h3>
+            <button class="btn-green-soft btn-sm tap" data-action="adm-sync-now">☁️ Sync Now</button>
+          </div>
+          <form id="adm-brand-form" class="stack-sm">
+            <div><label class="field-label">App Name</label><input id="ab-appname" class="input-field" required value="${escapeHtml(s.appName)}" /></div>
+            <div><label class="field-label">Tagline</label><input id="ab-tagline" class="input-field" value="${escapeHtml(s.tagline)}" /></div>
+            <div><label class="field-label">Announcement Bar Text</label><textarea id="ab-ann-txt" class="input-field" rows="2">${escapeHtml(s.announcementText)}</textarea></div>
+            <label class="flex-row text-xs font-bold"><input id="ab-ann-on" type="checkbox" ${s.announcementEnabled ? 'checked' : ''} /> Show Announcement Bar on Home</label>
+            <button type="submit" class="btn-primary w-full tap">Save &amp; Publish Live</button>
+          </form>
+        </section>
+
+        <section class="glass-card p-card stack-sm">
+          <div class="flex-between">
+            <h3 class="text-sm font-extrabold" style="margin:0;">🎞️ Hero Carousel Banners (${(catalog.banners || []).length})</h3>
+            <button class="btn-primary btn-sm tap" data-action="adm-banner-modal">+ Add Banner</button>
+          </div>
+          ${(catalog.banners || []).map(bn => `
+            <div class="flex-between" style="background:var(--glass-input);padding:10px 12px;border-radius:14px;">
+              <div style="min-width:0;"><div class="text-xs font-extrabold truncate">${escapeHtml(bn.title)}</div><div class="text-xxs text-faint truncate">${escapeHtml(bn.tag)} • ${escapeHtml(bn.btnText)}</div></div>
+              <button class="btn-red-soft btn-sm tap" data-action="adm-del-banner" data-id="${bn.id}">Del</button>
+            </div>
+          `).join('')}
+        </section>
+      `;
+    }
+
+    function renderAdmBatches() {
+      return `
+        <div class="flex-between">
+          <h2 class="text-sm font-extrabold" style="margin:0;">Manage Batches (${catalog.batches.length})</h2>
+          <button class="btn-primary btn-sm tap" data-action="adm-batch-modal">+ Add Batch</button>
+        </div>
+        <div class="stack-sm">
+          ${catalog.batches.map(b => `
+            <div class="glass-card p-card-sm flex-between">
+              <div style="min-width:0;">
+                <div class="text-sm font-extrabold truncate">${escapeHtml(b.name)}</div>
+                <div class="text-xxs text-faint">${escapeHtml(b.goal)} • ${escapeHtml(b.language || 'Hinglish')} • ${Number(b.price) === 0 ? 'Free' : '₹' + b.price} ${b.accessCode ? '• 🔒 ' + escapeHtml(b.accessCode) : ''}</div>
+              </div>
+              <div class="flex-row">
+                <button class="btn-accent-soft btn-sm tap" data-action="adm-batch-modal" data-id="${b.id}">Edit</button>
+                <button class="btn-red-soft btn-sm tap" data-action="adm-del-batch" data-id="${b.id}">Del</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderAdmLectures() {
+      return `
+        <div class="flex-between">
+          <h2 class="text-sm font-extrabold" style="margin:0;">Lectures &amp; Live (${catalog.lectures.length})</h2>
+          <button class="btn-primary btn-sm tap" data-action="adm-lec-modal">+ Add Lecture</button>
+        </div>
+        <div class="stack-sm">
+          ${catalog.lectures.map(l => `
+            <div class="glass-card p-card-sm stack-sm">
+              <div class="flex-between">
+                <div style="min-width:0;">
+                  <div class="text-xs font-extrabold truncate">${escapeHtml(l.title)}</div>
+                  <div class="text-xxs text-faint">${escapeHtml(l.subject)} • ${escapeHtml(l.duration)} • ID: ${escapeHtml(extractYouTubeId(l.sourceUrl) || 'MP4')}</div>
+                </div>
+                <button class="btn-sm tap ${l.isLive ? 'btn-red' : 'btn-green-soft'}" data-action="adm-toggle-live" data-id="${l.id}">${l.isLive ? '🔴 LIVE' : 'Go Live'}</button>
+              </div>
+              <div class="flex-row">
+                <button class="btn-accent-soft btn-sm tap" data-action="play-lecture" data-id="${l.id}">▶ Test Play</button>
+                <button class="btn-soft btn-sm tap" data-action="adm-lec-modal" data-id="${l.id}">Edit</button>
+                <button class="btn-red-soft btn-sm tap" data-action="adm-del-lec" data-id="${l.id}">Delete</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderAdmNotesTests() {
+      return `
+        <div class="flex-between">
+          <h2 class="text-sm font-extrabold" style="margin:0;">Notes (${catalog.notes.length}) &amp; Formulas (${(catalog.formulas || []).length})</h2>
+          <div class="flex-row">
+            <button class="btn-green btn-sm tap" data-action="adm-note-modal">+ Note/PDF</button>
+            <button class="btn-accent-soft btn-sm tap" data-action="adm-formula-modal">+ Formula</button>
+          </div>
+        </div>
+        <div class="stack-sm">
+          ${catalog.notes.map(n => `
+            <div class="glass-card p-card-sm flex-between">
+              <div style="min-width:0;"><div class="text-xs font-extrabold truncate">${escapeHtml(n.title)}</div><div class="text-xxs text-faint">${escapeHtml(n.subject)} • ${n.allowDownload ? 'Download ON' : 'View-Only'}</div></div>
+              <button class="btn-red-soft btn-sm tap" data-action="adm-del-note" data-id="${n.id}">✕</button>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="flex-between" style="margin-top:8px;">
+          <h2 class="text-sm font-extrabold" style="margin:0;">MCQ Tests (${catalog.tests.length})</h2>
+          <button class="btn-primary btn-sm tap" data-action="adm-test-modal">+ New Test</button>
+        </div>
+        <div class="stack-sm">
+          ${catalog.tests.map(t => `
+            <div class="glass-card p-card-sm flex-between">
+              <div style="min-width:0;"><div class="text-xs font-extrabold truncate">${escapeHtml(t.title)}</div><div class="text-xxs text-faint">${t.questions.length} Qs • ${t.durationMin}m</div></div>
+              <div class="flex-row">
+                <button class="btn-accent-soft btn-sm tap" data-action="adm-manage-qs" data-id="${t.id}">Questions</button>
+                <button class="btn-red-soft btn-sm tap" data-action="adm-del-test" data-id="${t.id}">✕</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <section class="glass-card p-card stack-sm" style="margin-top:8px;">
+          <h3 class="text-sm font-extrabold" style="margin:0;">💬 Student Doubts (${(catalog.doubts || []).length})</h3>
+          ${(catalog.doubts || []).map(d => `
+            <div style="background:var(--glass-input);padding:10px 12px;border-radius:14px;" class="stack-sm">
+              <div class="flex-between"><span class="text-xs font-extrabold">${escapeHtml(d.student)} • ${escapeHtml(d.subject)}</span><button class="btn-red-soft btn-sm tap" data-action="adm-del-doubt" data-id="${d.id}">Del</button></div>
+              <div class="text-xs">${escapeHtml(d.question)}</div>
+              ${d.reply
+                ? `<div class="text-xxs text-green font-bold">✓ Replied: ${escapeHtml(d.reply)}</div>`
+                : `<button class="btn-accent-soft btn-sm tap" style="align-self:flex-start;" data-action="adm-reply-doubt" data-id="${d.id}">Reply as Educator</button>`}
+            </div>
+          `).join('')}
+        </section>
+      `;
+    }
+
+    function renderAdmTeam() {
+      const isOwner = adminRole === 'Owner';
+      return `
+        <section class="glass-card p-card stack-sm">
+          <h3 class="text-sm font-extrabold" style="margin:0;">👑 Multi-Admin Team (${adminTeamList.length})</h3>
+          ${adminTeamList.map(a => {
+            const isPrimary = a.email.toLowerCase() === PRIMARY_OWNER_EMAIL;
+            return `
+              <div class="flex-between" style="background:var(--glass-input);padding:9px 12px;border-radius:12px;">
+                <div style="min-width:0;">
+                  <div class="text-xs font-extrabold truncate">${escapeHtml(a.name)} <span class="badge ${isPrimary ? 'badge-amber' : 'badge-accent'}">${isPrimary ? '👑 Primary Owner' : '🛡️ Co-Admin'}</span></div>
+                  <div class="text-xxs text-faint truncate">${escapeHtml(a.email)}</div>
+                </div>
+                ${!isPrimary && isOwner ? `<button class="btn-red-soft btn-sm tap" data-action="adm-rm-staff" data-id="${escapeHtml(a.email)}">Remove</button>` : `<span class="text-xxs text-faint">${isPrimary ? 'Protected' : 'Active'}</span>`}
+              </div>
+            `;
+          }).join('')}
+          ${isOwner ? `
+            <form id="adm-staff-form" autocomplete="off" class="grid-2">
+              <input id="stf-name" class="input-field" required placeholder="Co-Admin Name" />
+              <input id="stf-email" class="input-field" type="email" required placeholder="Co-Admin Gmail" />
+              <button type="submit" class="btn-primary tap" style="grid-column:span 2;">+ Add Co-Admin</button>
+            </form>
+            <div class="text-xxs text-muted" style="background:var(--accent-soft);padding:9px 11px;border-radius:12px;line-height:1.45;">
+              <strong>Reminder:</strong> Naye Co-Admin ka login password banane ke liye <strong>Firebase Console → Authentication → Users → Add user</strong> mein unka Gmail aur password create kar dein.
+            </div>
+          ` : `<div class="text-xxs text-faint">Only Primary Owner (${PRIMARY_OWNER_EMAIL}) can add or remove Co-Admins.</div>`}
+        </section>
+      `;
+    }
+
+    function renderAdmCloud() {
+      return `
+        <section class="glass-card p-card stack-sm">
+          <div class="flex-between">
+            <h3 class="text-sm font-extrabold" style="margin:0;">☁️ Connected Firebase Cloud</h3>
+            <span class="badge badge-green">● Live</span>
+          </div>
+          <div style="background:var(--glass-input);padding:11px;border-radius:14px;font-size:12px;" class="stack-sm">
+            <div><strong>Project ID:</strong> <code>library-22e0a</code></div>
+            <div><strong>Public Catalog:</strong> <code>public_portal/studypi_app</code></div>
+            <div><strong>Admin Metadata:</strong> <code>admin_private/studypi_master</code></div>
+            <div><strong>Team Whitelist:</strong> <code>admin_users/{email}</code></div>
+          </div>
+          <button class="btn-green w-full tap" data-action="adm-sync-now">☁️ Sync Now to Cloud</button>
+        </section>
+
+        <section class="glass-card p-card stack-sm">
+          <h3 class="text-sm font-extrabold" style="margin:0;">💾 Backup, Restore &amp; Reset</h3>
+          <div class="grid-2">
+            <button class="btn-soft tap" data-action="export-backup">📤 Export JSON</button>
+            <button class="btn-soft tap" data-action="open-import-modal">📥 Import JSON</button>
+          </div>
+          <button class="btn-red-soft w-full tap" data-action="confirm-reset-demo">↻ Reset Demo Content</button>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // 15. NOTE VIEWER, UNLOCK MODAL, SEARCH & EVENT DELEGATION
+    // =========================================================================
+    function formatPreviewUrl(rawUrl) {
+      if (!rawUrl) return '';
+      if (rawUrl.includes('drive.google.com/file/d/')) {
+        const m = rawUrl.match(/\/d\/([^/]+)/);
+        if (m) return `https://drive.google.com/file/d/${m[1]}/preview`;
+      }
+      return `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(rawUrl)}`;
+    }
+
+    function openNoteViewer(noteId) {
+      const n = catalog.notes.find(x => x.id === noteId);
+      if (!n) return;
+      openSheet(n.title, `
+        <div class="stack-md">
+          <div class="flex-between">
+            <span class="badge badge-purple">${escapeHtml(n.subject)}</span>
+            <span class="badge ${n.allowDownload ? 'badge-green' : 'badge-amber'}">${n.allowDownload ? 'Download Allowed' : 'View-Only Protected'}</span>
+          </div>
+          ${n.noteType === 'pdf' && n.fileUrl ? `
+            <iframe src="${escapeHtml(formatPreviewUrl(n.fileUrl))}" style="width:100%;height:50vh;border:1px solid var(--glass-border-outer);border-radius:14px;background:#fff;"></iframe>
+            ${n.allowDownload ? `<a href="${escapeHtml(n.fileUrl)}" target="_blank" rel="noopener" class="btn-primary w-full tap">⬇ Open / Download PDF</a>` : `<div class="text-xxs text-faint text-center">View-Only Mode enabled by Admin</div>`}
+          ` : `<div style="background:var(--glass-input);padding:14px;border-radius:16px;white-space:pre-wrap;font-size:13px;line-height:1.6;">${escapeHtml(n.textContent)}</div>`}
+        </div>
+      `);
+    }
+
+    function openUnlockBatchModal(b) {
+      openSheet('Unlock Private Batch', `
+        <form id="unlock-batch-form" data-id="${b.id}" autocomplete="off" class="stack-md">
+          <div class="text-sm font-extrabold">${escapeHtml(b.name)}</div>
+          <div class="text-xs text-muted">Enter the Access Code provided by your educator.</div>
+          <input id="ub-code" data-clear-on-open="1" class="input-field" value="" required placeholder="Enter Access Code" />
+          <button type="submit" class="btn-primary w-full tap">🔓 Unlock Batch</button>
+        </form>
+      `);
+    }
+
+    document.getElementById('global-search-input').addEventListener('input', e => {
+      const q = e.target.value.trim().toLowerCase();
+      const dd = document.getElementById('search-dropdown');
+      if (!q) { dd.classList.add('hidden'); return; }
+      const hits = [];
+      catalog.batches.filter(b => b.name.toLowerCase().includes(q)).slice(0, 2)
+        .forEach(b => hits.push({ type: 'Batch', title: b.name, act: 'open-batch-detail', id: b.id }));
+      catalog.lectures.filter(l => l.title.toLowerCase().includes(q) || l.subject.toLowerCase().includes(q)).slice(0, 3)
+        .forEach(l => hits.push({ type: 'Lecture', title: l.title, act: 'play-lecture', id: l.id }));
+      catalog.notes.filter(n => n.title.toLowerCase().includes(q)).slice(0, 2)
+        .forEach(n => hits.push({ type: 'Note', title: n.title, act: 'open-note-viewer', id: n.id }));
+      (catalog.formulas || []).filter(f => f.title.toLowerCase().includes(q) || f.subject.toLowerCase().includes(q)).slice(0, 2)
+        .forEach(f => hits.push({ type: 'Formula', title: f.title, act: 'jump-pi', id: 'formulas' }));
+
+      dd.innerHTML = hits.length === 0
+        ? `<div class="text-xs text-faint p-card-sm text-center">No results for "${escapeHtml(q)}"</div>`
+        : hits.map(r => `<button class="flex-between tap" style="width:100%;padding:9px 10px;border-radius:12px;text-align:left;" data-action="${r.act}" data-id="${r.id}"><span class="text-xs font-bold truncate">${escapeHtml(r.title)}</span><span class="badge badge-accent">${r.type}</span></button>`).join('');
+      dd.classList.remove('hidden');
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { closeSheet(); closeDrawer(); }
+    });
+
+    function renderCurrentView() {
+      if (viewMode === 'admin') renderAdminPanel();
+      else renderStudentPortal();
+    }
+
+    document.addEventListener('click', async e => {
+      const pt = e.target.closest('[data-toggle-pass]');
+      if (pt) {
+        const inp = document.getElementById(pt.dataset.togglePass);
+        if (inp) { const isP = inp.type === 'password'; inp.type = isP ? 'text' : 'password'; pt.textContent = isP ? 'Hide' : 'Show'; }
+        return;
+      }
+
+      const el = e.target.closest('[data-action]');
+      if (!el) return;
+      const act = el.dataset.action;
+      const id = el.dataset.id || '';
+      document.getElementById('search-dropdown').classList.add('hidden');
+
+      switch (act) {
+        case 'open-drawer': openDrawer(); break;
+        case 'close-drawer': closeDrawer(); break;
+        case 'drawer-nav': closeDrawer(); stuTab = id; activeBatchDetailId = null; renderStudentPortal(); break;
+        case 'open-avatar-action': if (currentUser) { stuTab = 'profile'; renderStudentPortal(); } else openStudentAuthModal('login'); break;
+        case 'dismiss-announcement': uiPrefs.announcementDismissed = true; savePrefs(); renderStudentPortal(); break;
+        case 'stu-tab': stuTab = id; activeBatchDetailId = null; renderStudentPortal(); break;
+        case 'adm-tab': admTab = id; renderAdminPanel(); if (id === 'team') loadAdminTeamFromCloud(); break;
+        case 'pi-tab': piSubTab = id; renderStudentPortal(); break;
+        case 'jump-pi': stuTab = 'pi'; piSubTab = id; renderStudentPortal(); break;
+        case 'set-batch-filter': batchFilter = id; renderStudentPortal(); break;
+        case 'set-batch-subj': batchDetailSubj = id; renderStudentPortal(); break;
+        case 'set-note-subj': noteSubjFilter = id; renderStudentPortal(); break;
+        case 'set-form-subj': formulaSubjFilter = id; renderStudentPortal(); break;
+        case 'open-batch-detail': stuTab = 'batches'; activeBatchDetailId = id; batchDetailSubj = 'All'; renderStudentPortal(); break;
+        case 'close-batch-detail': activeBatchDetailId = null; renderStudentPortal(); break;
+        case 'toggle-enroll-batch':
+          if (progress.enrolledBatches.includes(id)) { progress.enrolledBatches = progress.enrolledBatches.filter(x => x !== id); showToast('Unenrolled from batch'); }
+          else { progress.enrolledBatches.push(id); showToast('Enrolled in batch!'); }
+          saveProgress(); renderStudentPortal();
+          break;
+        case 'open-unlock-batch': { const b = catalog.batches.find(x => x.id === id); if (b) openUnlockBatchModal(b); break; }
+        case 'open-goal-switcher':
+          openSheet('Select Target Goal', `<div class="stack-sm">${GOALS_LIST.map(g => `<button class="glass-card p-card-sm flex-between tap" style="width:100%;" data-action="set-goal" data-id="${escapeHtml(g)}"><span class="text-sm font-extrabold">${escapeHtml(g)}</span>${uiPrefs.goal === g ? '<span class="badge badge-green">Active</span>' : ''}</button>`).join('')}</div>`);
+          break;
+        case 'set-goal': uiPrefs.goal = id; batchFilter = id; savePrefs(); closeSheet(); renderStudentPortal(); showToast('Goal switched to ' + id); break;
+        case 'open-announcements':
+          openSheet('Notices & Updates', `<div class="stack-sm">${(catalog.notices || []).map(a => `<div class="glass-card p-card-sm"><div class="text-xs font-extrabold">${escapeHtml(a.title)}</div><div class="text-xs text-muted" style="margin-top:4px;">${escapeHtml(a.msg)}</div></div>`).join('')}</div>`);
+          break;
+        case 'open-all-classes':
+          openSheet('All Classes', `<div class="stack-sm">${catalog.lectures.map(l => `<button class="glass-card p-card-sm flex-between tap" style="width:100%;text-align:left;" data-action="play-lecture" data-id="${l.id}"><div><div class="text-xs font-extrabold">${escapeHtml(l.title)}</div><div class="text-xxs text-faint">${escapeHtml(l.subject)} • ${escapeHtml(l.educator)}</div></div><span class="btn-icon">▶</span></button>`).join('')}</div>`);
+          break;
+        case 'open-live-classes': {
+          const lives = catalog.lectures.filter(l => l.isLive);
+          openSheet('Live Classes', `<div class="stack-sm">${(lives.length ? lives : catalog.lectures).map(l => `<button class="glass-card p-card-sm flex-between tap" style="width:100%;text-align:left;" data-action="play-lecture" data-id="${l.id}"><div>${l.isLive ? '<span class="badge badge-red">🔴 LIVE NOW</span>' : '<span class="badge badge-muted">Recorded</span>'}<div class="text-xs font-extrabold" style="margin-top:4px;">${escapeHtml(l.title)}</div></div><span class="btn-icon">▶</span></button>`).join('')}</div>`);
+          break;
+        }
+        case 'open-doubts-sheet':
+          openSheet('Student Doubt Forum', `
+            <form id="ask-doubt-form" autocomplete="off" class="stack-sm" style="margin-bottom:14px;">
+              <input id="db-sub" class="input-field" required placeholder="Subject (e.g., Physics)" />
+              <textarea id="db-q" class="input-field" rows="2" required placeholder="Ask your doubt..."></textarea>
+              <button type="submit" class="btn-primary w-full tap">Post Doubt</button>
+            </form>
+            <div class="stack-sm">${(catalog.doubts || []).map(d => `<div style="background:var(--glass-input);padding:11px;border-radius:14px;"><div class="text-xs font-extrabold">${escapeHtml(d.subject)} • ${escapeHtml(d.student)}</div><div class="text-xs" style="margin-top:3px;">${escapeHtml(d.question)}</div>${d.reply ? `<div class="text-xs text-green font-bold" style="margin-top:5px;">✓ ${escapeHtml(d.repliedBy || 'Educator')}: ${escapeHtml(d.reply)}</div>` : `<div class="text-xxs text-faint" style="margin-top:4px;">Waiting for educator reply...</div>`}</div>`).join('')}</div>
+          `);
+          break;
+        case 'toggle-plan-task': { const t = (progress.plannerTasks || []).find(x => x.id === id); if (t) { t.done = !t.done; saveProgress(); renderStudentPortal(); } break; }
+        case 'del-plan-task': progress.plannerTasks = (progress.plannerTasks || []).filter(x => x.id !== id); saveProgress(); renderStudentPortal(); break;
+        case 'pomo-preset': clearInterval(pomoInt); pomoRunning = false; pomoTotal = Number(id) * 60; pomoSec = pomoTotal; renderStudentPortal(); break;
+        case 'pomo-toggle':
+          if (pomoRunning) { clearInterval(pomoInt); pomoRunning = false; }
+          else {
+            pomoRunning = true;
+            pomoInt = setInterval(() => {
+              pomoSec--;
+              const disp = document.getElementById('pomo-display');
+              const ring = document.getElementById('pomo-ring');
+              if (disp) disp.textContent = formatTimeSec(pomoSec);
+              if (ring) { const c = 2 * Math.PI * 56; ring.setAttribute('stroke-dashoffset', c * (1 - pomoSec / pomoTotal)); }
+              if (pomoSec <= 0) {
+                clearInterval(pomoInt); pomoRunning = false; pomoSec = pomoTotal; pomoSessionsDone++;
+                playChime(); showToast('Focus Session Complete!'); renderStudentPortal();
+              }
+            }, 1000);
+          }
+          renderStudentPortal();
+          break;
+        case 'pomo-reset': clearInterval(pomoInt); pomoRunning = false; pomoSec = pomoTotal; renderStudentPortal(); break;
+        case 'play-lecture': closeSheet(); openLecturePlayer(id); break;
+        case 'resume-last-video': if (progress.lastWatchedId) openLecturePlayer(progress.lastWatchedId); break;
+        case 'dismiss-resume': progress.resumeDismissed = true; saveProgress(); renderStudentPortal(); break;
+        case 'close-player': closeVideoPlayer(); break;
+        case 'player-tab': playerTab = id; renderPlayerMeta(); break;
+        case 'pl-toggle-play': playerTogglePlay(); break;
+        case 'pl-skip': playerSkip(Number(id)); break;
+        case 'pl-toggle-embed-mode':
+          if (!currentLec) break;
+          standardMode = !standardMode;
+          applyEmbedModeUI();
+          mountVideoSource(currentLec);
+          showToast(standardMode ? 'Standard Embed Mode active' : 'Distraction-Free Shield ON');
+          break;
+        case 'pl-cycle-speed': {
+          speedIdx = (speedIdx + 1) % SPEEDS.length;
+          const s = SPEEDS[speedIdx];
+          if (playerMode === 'mp4') document.getElementById('mp4-player-el').playbackRate = s;
+          else if (ytPlayer && ytPlayer.setPlaybackRate) ytPlayer.setPlaybackRate(s);
+          document.getElementById('pl-speed-btn').textContent = s + 'x';
+          break;
+        }
+        case 'pl-toggle-mute': {
+          const btn = document.getElementById('pl-mute-btn');
+          if (playerMode === 'mp4') { const v = document.getElementById('mp4-player-el'); v.muted = !v.muted; btn.textContent = v.muted ? '🔇' : '🔊'; }
+          else if (ytPlayer && ytPlayer.isMuted) { if (ytPlayer.isMuted()) { ytPlayer.unMute(); btn.textContent = '🔊'; } else { ytPlayer.mute(); btn.textContent = '🔇'; } }
+          break;
+        }
+        case 'pl-fullscreen': {
+          const wrap = document.getElementById('player-outer-wrapper');
+          if (!document.fullscreenElement) wrap.requestFullscreen && wrap.requestFullscreen();
+          else document.exitFullscreen && document.exitFullscreen();
+          break;
+        }
+        case 'toggle-player-bookmark':
+          if (!currentLec || !currentLec.id) break;
+          if (progress.bookmarks.includes(currentLec.id)) { progress.bookmarks = progress.bookmarks.filter(x => x !== currentLec.id); document.getElementById('player-bm-btn').textContent = '☆'; showToast('Bookmark removed'); }
+          else { progress.bookmarks.push(currentLec.id); document.getElementById('player-bm-btn').textContent = '★'; showToast('Saved to Bookmarks!'); }
+          saveProgress();
+          break;
+        case 'mark-lec-complete':
+          if (!progress.completedLectures.includes(id)) { progress.completedLectures.push(id); saveProgress(); showToast('Marked as Completed!'); renderPlayerMeta(); }
+          break;
+        case 'open-note-viewer': openNoteViewer(id); break;
+        case 'start-test': {
+          const t = catalog.tests.find(x => x.id === id);
+          if (!t) break;
+          activeTest = t; testQIdx = 0; testAnswers = {}; testMarked = {}; testSubmitted = false;
+          testSecLeft = t.durationMin * 60;
+          clearInterval(testInt);
+          testInt = setInterval(() => {
+            testSecLeft--;
+            const p = document.getElementById('test-timer-pill');
+            if (p) p.textContent = '⏱ ' + formatTimeSec(testSecLeft);
+            if (testSecLeft <= 0) { clearInterval(testInt); testSubmitted = true; renderStudentPortal(); }
+          }, 1000);
+          stuTab = 'tests'; renderStudentPortal();
+          break;
+        }
+        case 'open-test-palette':
+          if (!activeTest) break;
+          openSheet('Question Palette', `<div class="grid-3">${activeTest.questions.map((_, i) => `<button class="pill-btn ${i === testQIdx ? 'active' : (testMarked[i] ? 'marked' : (testAnswers[i] != null ? 'answered' : ''))}" data-action="test-jump-close" data-id="${i}">Q${i + 1}</button>`).join('')}</div>`);
+          break;
+        case 'test-jump-close': closeSheet(); testQIdx = Number(id); renderStudentPortal(); break;
+        case 'test-jump': testQIdx = Number(id); renderStudentPortal(); break;
+        case 'test-select': testAnswers[testQIdx] = Number(id); renderStudentPortal(); break;
+        case 'test-clear-resp': delete testAnswers[testQIdx]; renderStudentPortal(); break;
+        case 'test-toggle-mark': testMarked[testQIdx] = !testMarked[testQIdx]; renderStudentPortal(); break;
+        case 'test-prev': if (testQIdx > 0) { testQIdx--; renderStudentPortal(); } break;
+        case 'test-next': if (activeTest && testQIdx < activeTest.questions.length - 1) { testQIdx++; renderStudentPortal(); } break;
+        case 'confirm-submit-test':
+          openSheet('Submit Test?', `<div class="stack-md text-center"><div class="text-sm font-bold">Submit <strong>${escapeHtml(activeTest.title)}</strong> now?</div><div class="grid-2"><button class="btn-soft tap" data-action="close-sheet">Cancel</button><button class="btn-green tap" data-action="submit-test">Yes, Submit ✓</button></div></div>`);
+          break;
+        case 'submit-test': {
+          closeSheet(); clearInterval(testInt); testSubmitted = true;
+          let correct = 0, wrong = 0;
+          activeTest.questions.forEach((q, i) => { if (testAnswers[i] === q.ans) correct++; else if (testAnswers[i] != null) wrong++; });
+          const score = correct * 4 - wrong;
+          const acc = (correct + wrong) > 0 ? Math.round((correct / (correct + wrong)) * 100) : 0;
+          progress.testResults.unshift({ title: activeTest.title, score, acc });
+          saveProgress(); showToast('Test Submitted!'); renderStudentPortal();
+          break;
+        }
+        case 'exit-test': clearInterval(testInt); activeTest = null; renderStudentPortal(); break;
+        case 'open-auth-modal': closeDrawer(); openStudentAuthModal('login'); break;
+        case 'open-edit-profile':
+          openSheet('Edit Name', `<form id="edit-prof-form" class="stack-md"><input id="ep-name" class="input-field" required value="${escapeHtml(currentUser ? (currentUser.displayName || '') : '')}" placeholder="Full Name" /><button type="submit" class="btn-primary w-full tap">Save Name</button></form>`);
+          break;
+        case 'clear-local-cache':
+          progress.bookmarks = []; progress.watchProgress = {}; progress.resumeDismissed = true;
+          saveProgress(); renderStudentPortal(); showToast('Local cache cleared!');
+          break;
+        case 'student-logout':
+          closeDrawer();
+          await signOut(auth);
+          showToast('Signed out');
+          break;
+        case 'toggle-dark': uiPrefs.darkMode = !uiPrefs.darkMode; savePrefs(); renderCurrentView(); break;
+        case 'toggle-lite': uiPrefs.liteMode = !uiPrefs.liteMode; savePrefs(); renderCurrentView(); showToast(uiPrefs.liteMode ? 'Lite Mode ON (60fps)' : 'Liquid Glass ON'); break;
+        case 'open-admin-login': closeDrawer(); openAdminLoginModal(); break;
+        case 'switch-student-view':
+          viewMode = 'student';
+          document.getElementById('admin-shell').classList.add('hidden');
+          document.getElementById('student-shell').classList.remove('hidden');
+          renderStudentPortal();
+          break;
+        case 'admin-logout':
+          await signOut(auth);
+          viewMode = 'student';
+          document.getElementById('admin-shell').classList.add('hidden');
+          document.getElementById('student-shell').classList.remove('hidden');
+          renderStudentPortal(); showToast('Logged out of Admin Studio');
+          break;
+
+        // Admin CRUD Modals
+        case 'adm-sync-now': await saveCatalogToCloud(false); break;
+        case 'adm-banner-modal':
+          openSheet('Add Hero Banner', `<form id="adm-banner-form" class="stack-sm"><input id="bn-tag" class="input-field" required placeholder="Badge Tag (e.g. LIVE NOW)" /><input id="bn-title" class="input-field" required placeholder="Title" /><input id="bn-sub" class="input-field" required placeholder="Subtitle" /><input id="bn-btn" class="input-field" required placeholder="Button Text" /><select id="bn-theme" class="input-field"><option value="theme-indigo">Indigo Cyan</option><option value="theme-purple">Cosmic Purple</option><option value="theme-emerald">Emerald</option><option value="theme-amber">Amber Gold</option></select><select id="bn-act" class="input-field"><option value="tab:batches">Open Batches</option><option value="tab:tests">Open Tests</option><option value="tab:pi">Open Pi Hub</option>${catalog.lectures.map(l => `<option value="lecture:${l.id}">Play: ${escapeHtml(l.title.slice(0, 26))}</option>`).join('')}</select><button type="submit" class="btn-primary w-full tap">Save &amp; Push Live</button></form>`);
+          break;
+        case 'adm-del-banner': catalog.banners = catalog.banners.filter(x => x.id !== id); await saveCatalogToCloud(); renderAdminPanel(); break;
+        case 'adm-batch-modal': {
+          const b = id ? catalog.batches.find(x => x.id === id) : null;
+          openSheet(b ? 'Edit Batch' : 'Create Batch', `<form id="adm-batch-form" data-id="${b ? b.id : ''}" class="stack-sm"><input id="ab-name" class="input-field" required value="${b ? escapeHtml(b.name) : ''}" placeholder="Batch Title" /><select id="ab-goal" class="input-field">${GOALS_LIST.filter(g => g !== 'All Goals').map(g => `<option ${b && b.goal === g ? 'selected' : ''}>${escapeHtml(g)}</option>`).join('')}</select><div class="grid-2"><input id="ab-edu" class="input-field" required value="${b ? escapeHtml(b.educator) : 'Sandeep Sir'}" placeholder="Educator" /><input id="ab-lang" class="input-field" value="${b ? escapeHtml(b.language || 'Hinglish') : 'Hinglish'}" placeholder="Language" /></div><div class="grid-2"><input id="ab-tag" class="input-field" value="${b ? escapeHtml(b.tag || 'Full Syllabus') : 'Full Syllabus'}" placeholder="Tag" /><input id="ab-price" class="input-field" type="number" value="${b ? b.price : 0}" placeholder="Price (0=Free)" /></div><input id="ab-code" class="input-field" value="${b ? escapeHtml(b.accessCode || '') : ''}" placeholder="Optional Access Code (leave empty for free open)" /><input id="ab-img" class="input-field" value="${b ? escapeHtml(b.bannerImg || '') : ''}" placeholder="Optional Banner Image URL" /><select id="ab-theme" class="input-field"><option value="theme-indigo">Indigo Cyan</option><option value="theme-purple">Cosmic Purple</option><option value="theme-emerald">Emerald</option><option value="theme-amber">Amber Gold</option></select><textarea id="ab-desc" class="input-field" rows="2" placeholder="Description">${b ? escapeHtml(b.desc) : ''}</textarea><button type="submit" class="btn-primary w-full tap">Save &amp; Push Live</button></form>`);
+          break;
+        }
+        case 'adm-del-batch': catalog.batches = catalog.batches.filter(b => b.id !== id); await saveCatalogToCloud(); renderAdminPanel(); break;
+        case 'adm-lec-modal': {
+          const l = id ? catalog.lectures.find(x => x.id === id) : null;
+          openSheet(l ? 'Edit Lecture' : 'Add Lecture / Live', `
+            <form id="adm-lec-form" data-id="${l ? l.id : ''}" class="stack-sm">
+              <select id="al-batch" class="input-field">${catalog.batches.map(b => `<option value="${b.id}" ${l && l.batchId === b.id ? 'selected' : ''}>${escapeHtml(b.name)}</option>`).join('')}</select>
+              <div class="grid-2"><input id="al-sub" class="input-field" required value="${l ? escapeHtml(l.subject) : ''}" placeholder="Subject" /><input id="al-edu" class="input-field" value="${l ? escapeHtml(l.educator) : 'Sandeep Sir'}" placeholder="Educator" /></div>
+              <input id="al-title" class="input-field" required value="${l ? escapeHtml(l.title) : ''}" placeholder="Lecture Title" />
+              <input id="al-dur" class="input-field" value="${l ? escapeHtml(l.duration) : '45:00'}" placeholder="Duration (e.g. 45:00)" />
+              <input id="al-url" class="input-field" required value="${l ? escapeHtml(l.sourceUrl) : ''}" placeholder="Paste YouTube URL, Live URL, ID, or MP4 URL" />
+              <div style="background:var(--glass-input);padding:9px 12px;border-radius:12px;font-size:11px;font-weight:700;" class="flex-between">
+                <span id="al-detect-txt">Paste a link to detect Video ID</span>
+                <button type="button" id="al-test-play-btn" class="btn-accent-soft btn-sm tap">▶ Test Play</button>
+              </div>
+              <div id="al-thumb-prev" class="hidden" style="border-radius:12px;overflow:hidden;"><img id="al-thumb-img" style="width:100%;display:block;" alt="Thumbnail" /></div>
+              <label class="flex-row text-xs font-bold"><input id="al-live" type="checkbox" ${l && l.isLive ? 'checked' : ''} /> LIVE NOW 🔴</label>
+              <button type="submit" class="btn-primary w-full tap">Save &amp; Push Live</button>
+            </form>
+          `);
+          const urlInp = document.getElementById('al-url');
+          const updateDetect = () => {
+            const val = urlInp.value.trim();
+            const txt = document.getElementById('al-detect-txt');
+            const box = document.getElementById('al-thumb-prev');
+            if (isDirectVideoUrl(val)) { txt.textContent = '✓ Direct MP4 / Video Detected'; box.classList.add('hidden'); }
+            else {
+              const vid = extractYouTubeId(val);
+              if (vid) { txt.textContent = `✓ YouTube ID: ${vid}`; document.getElementById('al-thumb-img').src = `https://img.youtube.com/vi/${vid}/hqdefault.jpg`; box.classList.remove('hidden'); }
+              else { txt.textContent = 'Paste a valid YouTube or MP4 link'; box.classList.add('hidden'); }
+            }
+          };
+          urlInp.addEventListener('input', updateDetect);
+          updateDetect();
+          document.getElementById('al-test-play-btn').onclick = () => {
+            const u = urlInp.value.trim();
+            if (!u) { showToast('Paste a video URL first', true); return; }
+            openLecturePlayer({ id: '', batchId: document.getElementById('al-batch').value, subject: document.getElementById('al-sub').value || 'Preview', title: document.getElementById('al-title').value || 'Test Preview', educator: document.getElementById('al-edu').value || 'Educator', isLive: document.getElementById('al-live').checked, duration: 'Preview', sourceType: isDirectVideoUrl(u) ? 'mp4' : 'youtube', sourceUrl: u, freePreview: true, chat: [] });
+          };
+          break;
+        }
+        case 'adm-toggle-live': { const l = catalog.lectures.find(x => x.id === id); if (l) { l.isLive = !l.isLive; await saveCatalogToCloud(); renderAdminPanel(); } break; }
+        case 'adm-del-lec': catalog.lectures = catalog.lectures.filter(l => l.id !== id); await saveCatalogToCloud(); renderAdminPanel(); break;
+        case 'adm-note-modal':
+          openSheet('Add Note / PDF', `
+            <form id="adm-note-form" class="stack-sm">
+              <select id="an-batch" class="input-field">${catalog.batches.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('')}</select>
+              <input id="an-sub" class="input-field" required placeholder="Subject" />
+              <input id="an-title" class="input-field" required placeholder="Note Title" />
+              <input id="an-url" class="input-field" placeholder="PDF / Google Drive URL (or upload below)" />
+              <div class="flex-between" style="background:var(--glass-input);padding:8px 11px;border-radius:12px;">
+                <input id="an-file-inp" type="file" accept=".pdf" style="font-size:11px;max-width:65%;" />
+                <button type="button" id="an-upload-btn" class="btn-accent-soft btn-sm tap">☁️ Upload PDF</button>
+              </div>
+              <textarea id="an-txt" class="input-field" rows="3" placeholder="Or write text notes..."></textarea>
+              <label class="flex-row text-xs font-bold"><input id="an-dl" type="checkbox" checked /> Allow Student Download</label>
+              <button type="submit" class="btn-green w-full tap">Save &amp; Push Live</button>
+            </form>
+          `);
+          document.getElementById('an-upload-btn').onclick = async () => {
+            const fInp = document.getElementById('an-file-inp');
+            if (!fInp.files || !fInp.files[0]) { showToast('Select a PDF file first', true); return; }
+            const btn = document.getElementById('an-upload-btn');
+            btn.textContent = 'Uploading...';
+            try {
+              const file = fInp.files[0];
+              const ref = storageRef(storage, `studypi_notes/${Date.now()}_${file.name}`);
+              await uploadBytes(ref, file);
+              const url = await getDownloadURL(ref);
+              document.getElementById('an-url').value = url;
+              showToast('PDF uploaded to Firebase Storage!');
+            } catch (err) { showToast('Upload failed: ' + (err.message || 'Check Storage rules'), true); }
+            finally { btn.textContent = '☁️ Upload PDF'; }
+          };
+          break;
+        case 'adm-del-note': catalog.notes = catalog.notes.filter(n => n.id !== id); await saveCatalogToCloud(); renderAdminPanel(); break;
+        case 'adm-formula-modal':
+          openSheet('Add Formula Card', `<form id="adm-formula-form" class="stack-sm"><select id="af-sub" class="input-field"><option>Physics</option><option>Chemistry</option><option>Mathematics</option><option>Biology</option></select><input id="af-title" class="input-field" required placeholder="Topic Title" /><textarea id="af-content" class="input-field" rows="4" required placeholder="Write formulas..."></textarea><button type="submit" class="btn-primary w-full tap">Save Formula</button></form>`);
+          break;
+        case 'adm-test-modal':
+          openSheet('Create MCQ Test', `<form id="adm-test-form" class="stack-sm"><input id="at-title" class="input-field" required placeholder="Test Title" /><input id="at-min" class="input-field" type="number" value="5" placeholder="Duration (Minutes)" /><button type="submit" class="btn-primary w-full tap">Create Test</button></form>`);
+          break;
+        case 'adm-manage-qs': {
+          const t = catalog.tests.find(x => x.id === id);
+          if (!t) break;
+          openSheet(`Questions: ${t.title}`, `<div class="stack-sm" style="margin-bottom:14px;">${t.questions.map((q, idx) => `<div class="flex-between" style="background:var(--glass-input);padding:9px 12px;border-radius:12px;"><span class="text-xs font-bold truncate">Q${idx + 1}. ${escapeHtml(q.q)}</span><button class="btn-red-soft btn-sm tap" data-action="adm-del-q" data-id="${t.id}:${idx}">✕</button></div>`).join('')}</div><form id="adm-add-q-form" data-id="${t.id}" class="stack-sm"><div class="text-xs font-extrabold">+ Add Question</div><input id="aq-q" class="input-field" required placeholder="Question" /><input id="aq-o1" class="input-field" required placeholder="Option A" /><input id="aq-o2" class="input-field" required placeholder="Option B" /><input id="aq-o3" class="input-field" required placeholder="Option C" /><input id="aq-o4" class="input-field" required placeholder="Option D" /><select id="aq-ans" class="input-field"><option value="0">Correct: A</option><option value="1">Correct: B</option><option value="2">Correct: C</option><option value="3">Correct: D</option></select><input id="aq-exp" class="input-field" required placeholder="Short explanation" /><button type="submit" class="btn-primary w-full tap">Add Question</button></form>`);
+          break;
+        }
+        case 'adm-del-q': { const [tid, idx] = id.split(':'); const t = catalog.tests.find(x => x.id === tid); if (t) { t.questions.splice(Number(idx), 1); await saveCatalogToCloud(); closeSheet(); renderAdminPanel(); } break; }
+        case 'adm-del-test': catalog.tests = catalog.tests.filter(t => t.id !== id); await saveCatalogToCloud(); renderAdminPanel(); break;
+        case 'adm-reply-doubt':
+          openSheet('Reply to Doubt', `<form id="adm-reply-form" data-id="${id}" class="stack-md"><textarea id="ar-txt" class="input-field" rows="3" required placeholder="Write Educator answer..."></textarea><button type="submit" class="btn-primary w-full tap">Publish Reply</button></form>`);
+          break;
+        case 'adm-del-doubt': catalog.doubts = (catalog.doubts || []).filter(d => d.id !== id); await saveCatalogToCloud(); renderAdminPanel(); break;
+        case 'adm-rm-staff': {
+          if (adminRole !== 'Owner') { showToast('Only Primary Owner can remove Co-Admins', true); break; }
+          const em = id.toLowerCase();
+          try {
+            await deleteDoc(doc(db, "admin_users", em));
+            adminTeamList = adminTeamList.filter(a => a.email.toLowerCase() !== em);
+            renderAdminPanel(); showToast('Co-Admin removed');
+          } catch (err) { showToast('Could not remove Co-Admin', true); }
+          break;
+        }
+        case 'export-backup': {
+          const blob = new Blob([JSON.stringify(catalog, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a'); a.href = url; a.download = `StudyPi_Backup_${getTodayISO()}.json`; a.click(); URL.revokeObjectURL(url);
+          showToast('JSON Backup exported!');
+          break;
+        }
+        case 'open-import-modal':
+          openSheet('Import JSON Backup', `<form id="import-json-form" class="stack-md"><textarea id="imp-ta" class="input-field" rows="6" required placeholder="Paste Studyπ JSON backup..."></textarea><button type="submit" class="btn-primary w-full tap">Restore Backup</button></form>`);
+          break;
+        case 'confirm-reset-demo':
+          openSheet('Reset Demo Content?', `<div class="stack-md text-center"><div class="text-sm font-bold">Restore default Studyπ batches, lectures &amp; tests?</div><div class="grid-2"><button class="btn-soft tap" data-action="close-sheet">Cancel</button><button class="btn-red tap" data-action="do-reset-demo">Yes, Reset</button></div></div>`);
+          break;
+        case 'do-reset-demo':
+          closeSheet(); catalog = createDefaultCatalog(); await saveCatalogToCloud(); renderAdminPanel();
+          break;
+        case 'close-sheet': closeSheet(); break;
+      }
+    });
+
+    document.addEventListener('submit', async e => {
+      const f = e.target;
+      if (!f) return;
+      e.preventDefault();
+
+      if (f.id === 'adm-login-form') {
+        const em = document.getElementById('al-email').value.trim().toLowerCase();
+        const pw = document.getElementById('al-pass').value;
+        const box = document.getElementById('adm-auth-alert');
+        const btn = document.getElementById('adm-submit-btn');
+        box.classList.add('hidden'); btn.disabled = true; btn.textContent = 'Verifying...';
+        try {
+          const cred = await signInWithEmailAndPassword(auth, em, pw);
+          const role = await verifyAdminRole(cred.user);
+          if (!role) {
+            await signOut(auth);
+            adminRole = null;
+            box.className = 'auth-alert err';
+            box.textContent = 'Access Denied: Yeh Gmail Admin list mein nahi hai.';
+            return;
+          }
+          adminRole = role; viewMode = 'admin';
+          closeSheet();
+          document.getElementById('student-shell').classList.add('hidden');
+          document.getElementById('admin-shell').classList.remove('hidden');
+          renderAdminPanel(); loadAdminTeamFromCloud();
+          showToast(`Welcome, ${role}!`);
+        } catch (err) {
+          box.className = 'auth-alert err';
+          box.textContent = 'Invalid email or password. Use "Forgot Password? Send Reset Email" above if needed.';
+        } finally { btn.disabled = false; btn.textContent = 'Sign In to Admin Panel'; }
+        return;
+      }
+
+      if (f.id === 'stu-auth-form') {
+        const mode = f.dataset.mode;
+        const email = document.getElementById('au-email').value.trim().toLowerCase();
+        const pass = document.getElementById('au-pass').value;
+        const box = document.getElementById('stu-auth-alert');
+        const btn = document.getElementById('am-submit-btn');
+        box.classList.add('hidden'); btn.disabled = true;
+
+        try {
+          if (mode === 'register') {
+            btn.textContent = 'Creating Account...';
+            const name = document.getElementById('au-name').value.trim() || email.split('@')[0];
+            const cred = await createUserWithEmailAndPassword(auth, email, pass);
+            await updateProfile(cred.user, { displayName: name });
+            closeSheet(); showToast('Welcome, ' + name + '!');
+          } else {
+            btn.textContent = 'Signing In...';
+            await signInWithEmailAndPassword(auth, email, pass);
+            closeSheet(); showToast('Signed in successfully!');
+          }
+        } catch (err) {
+          box.className = 'auth-alert err';
+          box.textContent = err.message || 'Authentication failed.';
+        } finally {
+          btn.disabled = false;
+          btn.textContent = mode === 'register' ? 'Create Account' : 'Sign In';
+        }
+        return;
+      }
+
+      if (f.id === 'edit-prof-form' && currentUser) {
+        const newName = document.getElementById('ep-name').value.trim();
+        try {
+          await updateProfile(currentUser, { displayName: newName });
+          closeSheet(); renderStudentPortal(); showToast('Name updated!');
+        } catch (err) { showToast('Could not update name', true); }
+      } else if (f.id === 'planner-add-form') {
+        const inp = document.getElementById('planner-inp');
+        progress.plannerTasks = progress.plannerTasks || [];
+        progress.plannerTasks.unshift({ id: 'pt_' + Date.now(), text: inp.value.trim(), done: false });
+        saveProgress(); renderStudentPortal();
+      } else if (f.id === 'unlock-batch-form') {
+        const b = catalog.batches.find(x => x.id === f.dataset.id);
+        if (b && document.getElementById('ub-code').value.trim().toLowerCase() === String(b.accessCode).toLowerCase()) {
+          progress.unlockedBatches.push(b.id); saveProgress(); closeSheet(); renderStudentPortal(); showToast('Batch Unlocked!');
+        } else showToast('Invalid Access Code', true);
+      } else if (f.id === 'pl-chat-form' && currentLec) {
+        currentLec.chat = currentLec.chat || [];
+        currentLec.chat.push({
+          sender: viewMode === 'admin' ? 'Educator' : (currentUser ? (currentUser.displayName || currentUser.email.split('@')[0]) : 'Student'),
+          role: viewMode === 'admin' ? 'educator' : 'student',
+          text: document.getElementById('pl-chat-inp').value.trim(),
+          time: 'Just now'
+        });
+        if (adminRole) saveCatalogToCloud(true);
+        renderPlayerMeta();
+      } else if (f.id === 'ask-doubt-form') {
+        catalog.doubts = catalog.doubts || [];
+        catalog.doubts.unshift({
+          id: 'd_' + Date.now(),
+          student: currentUser ? (currentUser.displayName || currentUser.email.split('@')[0]) : 'Student',
+          subject: document.getElementById('db-sub').value.trim(),
+          question: document.getElementById('db-q').value.trim(),
+          reply: '', repliedBy: '', date: getTodayISO()
+        });
+        writeJSON(MASTER_CACHE_KEY, catalog);
+        if (adminRole) saveCatalogToCloud(true);
+        closeSheet(); showToast('Doubt posted!');
+      } else if (f.id === 'adm-brand-form') {
+        catalog.settings.appName = document.getElementById('ab-appname').value.trim() || 'Studyπ';
+        catalog.settings.tagline = document.getElementById('ab-tagline').value.trim();
+        catalog.settings.announcementText = document.getElementById('ab-ann-txt').value.trim();
+        catalog.settings.announcementEnabled = document.getElementById('ab-ann-on').checked;
+        await saveCatalogToCloud(); renderAdminPanel();
+      } else if (f.id === 'adm-banner-form') {
+        const [actionType, actionId] = document.getElementById('bn-act').value.split(':');
+        catalog.banners.unshift({ id: 'bn_' + Date.now(), tag: document.getElementById('bn-tag').value.trim(), title: document.getElementById('bn-title').value.trim(), sub: document.getElementById('bn-sub').value.trim(), btnText: document.getElementById('bn-btn').value.trim(), theme: document.getElementById('bn-theme').value, actionType, actionId });
+        await saveCatalogToCloud(); closeSheet(); renderAdminPanel();
+      } else if (f.id === 'adm-batch-form') {
+        const id = f.dataset.id;
+        const obj = { id: id || ('b_' + Date.now()), name: document.getElementById('ab-name').value.trim(), goal: document.getElementById('ab-goal').value, educator: document.getElementById('ab-edu').value.trim(), language: document.getElementById('ab-lang').value.trim(), tag: document.getElementById('ab-tag').value.trim(), price: Number(document.getElementById('ab-price').value) || 0, accessCode: document.getElementById('ab-code').value.trim(), bannerImg: document.getElementById('ab-img').value.trim(), theme: document.getElementById('ab-theme').value, desc: document.getElementById('ab-desc').value.trim() };
+        if (id) { const i = catalog.batches.findIndex(x => x.id === id); if (i !== -1) catalog.batches[i] = obj; }
+        else catalog.batches.unshift(obj);
+        await saveCatalogToCloud(); closeSheet(); renderAdminPanel();
+      } else if (f.id === 'adm-lec-form') {
+        const id = f.dataset.id;
+        const u = document.getElementById('al-url').value.trim();
+        const isLive = document.getElementById('al-live').checked;
+        const obj = { id: id || ('lec_' + Date.now()), batchId: document.getElementById('al-batch').value, subject: document.getElementById('al-sub').value.trim(), title: document.getElementById('al-title').value.trim(), educator: document.getElementById('al-edu').value.trim() || 'Sandeep Sir', isLive, duration: document.getElementById('al-dur').value.trim() || '45:00', sourceType: isDirectVideoUrl(u) ? 'mp4' : 'youtube', sourceUrl: u, freePreview: true, chat: [] };
+        if (id) { const i = catalog.lectures.findIndex(x => x.id === id); if (i !== -1) { obj.chat = catalog.lectures[i].chat || []; catalog.lectures[i] = obj; } }
+        else catalog.lectures.unshift(obj);
+        await saveCatalogToCloud(); closeSheet(); renderAdminPanel();
+      } else if (f.id === 'adm-note-form') {
+        const u = document.getElementById('an-url').value.trim();
+        catalog.notes.unshift({ id: 'n_' + Date.now(), batchId: document.getElementById('an-batch').value, subject: document.getElementById('an-sub').value.trim(), title: document.getElementById('an-title').value.trim(), noteType: u ? 'pdf' : 'text', fileUrl: u, textContent: document.getElementById('an-txt').value.trim(), allowDownload: document.getElementById('an-dl').checked, date: getTodayISO() });
+        await saveCatalogToCloud(); closeSheet(); renderAdminPanel();
+      } else if (f.id === 'adm-formula-form') {
+        catalog.formulas = catalog.formulas || [];
+        catalog.formulas.unshift({ id: 'f_' + Date.now(), subject: document.getElementById('af-sub').value, title: document.getElementById('af-title').value.trim(), content: document.getElementById('af-content').value.trim() });
+        await saveCatalogToCloud(); closeSheet(); renderAdminPanel();
+      } else if (f.id === 'adm-test-form') {
+        catalog.tests.unshift({ id: 't_' + Date.now(), title: document.getElementById('at-title').value.trim(), batchId: catalog.batches[0]?.id || '', durationMin: Number(document.getElementById('at-min').value) || 5, questions: [] });
+        await saveCatalogToCloud(); closeSheet(); renderAdminPanel();
+      } else if (f.id === 'adm-add-q-form') {
+        const t = catalog.tests.find(x => x.id === f.dataset.id);
+        if (t) { t.questions.push({ q: document.getElementById('aq-q').value.trim(), opts: [document.getElementById('aq-o1').value.trim(), document.getElementById('aq-o2').value.trim(), document.getElementById('aq-o3').value.trim(), document.getElementById('aq-o4').value.trim()], ans: Number(document.getElementById('aq-ans').value), exp: document.getElementById('aq-exp').value.trim() }); await saveCatalogToCloud(); closeSheet(); renderAdminPanel(); }
+      } else if (f.id === 'adm-reply-form') {
+        const d = (catalog.doubts || []).find(x => x.id === f.dataset.id);
+        if (d) { d.reply = document.getElementById('ar-txt').value.trim(); d.repliedBy = 'Educator'; await saveCatalogToCloud(); closeSheet(); renderAdminPanel(); }
+      } else if (f.id === 'adm-staff-form') {
+        if (adminRole !== 'Owner') return;
+        const em = document.getElementById('stf-email').value.trim().toLowerCase();
+        const nm = document.getElementById('stf-name').value.trim();
+        const obj = { email: em, name: nm, role: 'Co-Admin', addedAt: getTodayISO() };
+        try {
+          await setDoc(doc(db, "admin_users", em), obj);
+          adminTeamList.push(obj);
+          renderAdminPanel(); showToast('Co-Admin added!');
+        } catch (err) { showToast('Could not add Co-Admin', true); }
+      } else if (f.id === 'import-json-form') {
+        try {
+          const parsed = JSON.parse(document.getElementById('imp-ta').value);
+          if (parsed && parsed.batches) { catalog = parsed; await saveCatalogToCloud(); closeSheet(); renderAdminPanel(); showToast('Backup restored!'); }
+        } catch (err) { showToast('Invalid JSON format', true); }
+      }
+    });
+
+    // Instant Boot
+    injectLogosAndFavicon();
+    renderStudentPortal();
+  </script>
+</body>
+</html>
