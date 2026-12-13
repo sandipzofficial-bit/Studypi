@@ -1,0 +1,2344 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Studyπ — Smart Learning Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] } } }
+    };
+  </script>
+  <style>
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.76);
+      --glass-bg-strong: rgba(255, 255, 255, 0.90);
+      --glass-border: rgba(255, 255, 255, 0.72);
+      --glass-shadow: 0 8px 32px rgba(31, 38, 135, 0.12);
+      --glass-inner: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      --bg-base: #eef2ff;
+      --text-primary: #0f172a;
+    }
+    html.dark {
+      --glass-bg: rgba(17, 24, 39, 0.66);
+      --glass-bg-strong: rgba(15, 23, 42, 0.88);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --glass-shadow: 0 10px 40px rgba(0, 0, 0, 0.48);
+      --glass-inner: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      --bg-base: #060913;
+      --text-primary: #f8fafc;
+    }
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      min-height: 100vh;
+      transition: background-color 0.28s ease, color 0.28s ease;
+    }
+    .ambient-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+    .orb { position: absolute; border-radius: 9999px; filter: blur(95px); opacity: 0.4; will-change: transform; animation: floatOrb 22s ease-in-out infinite alternate; }
+    html.dark .orb { opacity: 0.24; }
+    .orb-1 { width: 360px; height: 360px; background: #6366f1; top: -100px; left: -80px; }
+    .orb-2 { width: 320px; height: 320px; background: #ec4899; bottom: 60px; right: -90px; animation-delay: -7s; }
+    .orb-3 { width: 280px; height: 280px; background: #06b6d4; top: 42%; left: 30%; animation-delay: -13s; }
+    @keyframes floatOrb {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(28px, -28px, 0) scale(1.08); }
+    }
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), var(--glass-inner);
+    }
+    .glass-strong {
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), var(--glass-inner);
+    }
+    .glass-input {
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: var(--text-primary);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    html.dark .glass-input {
+      background: rgba(15, 23, 42, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .glass-input:focus {
+      outline: none;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes livePulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.45); opacity: 0.45; } }
+    .live-dot { animation: livePulse 1.4s infinite; }
+    .perspective-1000 { perspective: 1000px; }
+    .flashcard-inner { position: relative; width: 100%; height: 100%; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); transform-style: preserve-3d; }
+    .flashcard-inner.flipped { transform: rotateY(180deg); }
+    .flashcard-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .flashcard-back { transform: rotateY(180deg); }
+    .fade-in { animation: fadeIn 0.22s ease-out forwards; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    #toast-container { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; width: min(92vw, 390px); }
+    .toast-item { pointer-events: auto; animation: toastSlide 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes toastSlide { from { opacity: 0; transform: translateY(-10px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    input[type="range"].seek-slider { -webkit-appearance: none; appearance: none; background: rgba(255,255,255,0.28); height: 5px; border-radius: 999px; cursor: pointer; }
+    input[type="range"].seek-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 999px; background: #6366f1; border: 2px solid #fff; box-shadow: 0 0 8px rgba(99,102,241,0.7); }
+    @keyframes seekRipple { 0% { opacity: 0.95; transform: scale(0.8); } 100% { opacity: 0; transform: scale(1.35); } }
+    .seek-ripple { animation: seekRipple 0.55s ease-out forwards; }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-500/30">
+
+  <!-- Ambient Liquid Mesh -->
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <!-- ==================== AUTH SCREEN (ZERO DEMO MODE, NOVALIDATE + OUTSIDE TABS) ==================== -->
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="glass-strong w-full max-w-md rounded-3xl p-6 sm:p-8 fade-in">
+      <div class="text-center mb-5">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 text-white text-3xl font-extrabold shadow-lg shadow-indigo-500/30 mb-3">π</div>
+        <h1 class="text-2xl font-extrabold tracking-tight" id="auth-brand-title">Study<span class="text-indigo-500">π</span></h1>
+        <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1" id="auth-brand-tagline">Class 12 & Board Smart Learning Platform</p>
+      </div>
+
+      <!-- Segmented Auth Tabs (COMPLETELY OUTSIDE FORM + explicit type="button") -->
+      <div class="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-slate-200/60 dark:bg-slate-800/70 mb-5">
+        <button type="button" id="auth-tab-login" class="py-2.5 text-sm font-bold rounded-xl bg-white dark:bg-slate-700 shadow-sm transition">Sign In</button>
+        <button type="button" id="auth-tab-signup" class="py-2.5 text-sm font-bold rounded-xl text-slate-600 dark:text-slate-300 transition">Create Account</button>
+      </div>
+
+      <!-- Inline Validation / Error Banner -->
+      <div id="auth-inline-error" class="hidden mb-4 p-3 rounded-2xl bg-rose-500/15 border border-rose-500/35 text-rose-600 dark:text-rose-300 text-xs font-semibold flex items-start gap-2">
+        <i class="fa-solid fa-circle-exclamation mt-0.5 shrink-0"></i>
+        <span id="auth-inline-error-text"></span>
+      </div>
+
+      <!-- Auth Form with novalidate -->
+      <form id="auth-form" novalidate class="space-y-3.5">
+        <div id="auth-name-wrap" class="hidden">
+          <label for="auth-name" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">Full Name</label>
+          <input id="auth-name" type="text" autocomplete="name" placeholder="Enter your full name" class="glass-input w-full px-4 py-3 rounded-2xl text-sm" />
+        </div>
+
+        <div id="auth-stream-wrap" class="hidden">
+          <label for="auth-stream" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">Class / Stream</label>
+          <select id="auth-stream" class="glass-input w-full px-4 py-3 rounded-2xl text-sm">
+            <option value="Class 12 Science (UP Board)">Class 12 Science (UP Board)</option>
+            <option value="Class 12 CBSE/Other">Class 12 CBSE/Other</option>
+            <option value="Class 10 Board">Class 10 Board</option>
+            <option value="JEE / NEET">JEE / NEET</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="auth-email" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">Email Address</label>
+          <input id="auth-email" type="email" autocomplete="email" placeholder="you@gmail.com" class="glass-input w-full px-4 py-3 rounded-2xl text-sm" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="auth-password" class="text-xs font-semibold text-slate-600 dark:text-slate-300">Password</label>
+            <button type="button" id="forgot-pass-btn" class="text-[11px] font-bold text-indigo-500 hover:underline py-0.5 px-1">Forgot Password?</button>
+          </div>
+          <div class="relative">
+            <input id="auth-password" type="password" autocomplete="current-password" placeholder="Minimum 6 characters" class="glass-input w-full pl-4 pr-11 py-3 rounded-2xl text-sm" />
+            <button type="button" id="toggle-pass-btn" aria-label="Toggle Password" class="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-indigo-500">
+              <i class="fa-regular fa-eye text-sm"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="auth-confirm-wrap" class="hidden">
+          <label for="auth-confirm" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">Confirm Password</label>
+          <input id="auth-confirm" type="password" autocomplete="new-password" placeholder="Re-enter password" class="glass-input w-full px-4 py-3 rounded-2xl text-sm" />
+        </div>
+
+        <button type="submit" id="auth-submit-btn" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-sm shadow-lg shadow-indigo-500/30 active:scale-[0.98] transition">
+          Sign In
+        </button>
+      </form>
+
+      <p class="text-[11px] text-center text-slate-500 dark:text-slate-400 mt-5">
+        Admins sign in with their whitelisted Gmail to unlock Admin Studio automatically.
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== RESET PASSWORD MODAL ==================== -->
+  <div id="reset-pass-modal" class="hidden fixed inset-0 z-[65] bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-strong w-full max-w-sm rounded-3xl p-6 space-y-4 fade-in">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold flex items-center gap-2"><i class="fa-solid fa-key text-indigo-500"></i> Reset Password</h3>
+        <button type="button" id="close-reset-modal-btn" class="w-8 h-8 rounded-full glass flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="reset-feedback" class="hidden p-3 rounded-2xl text-xs font-semibold"></div>
+      <form id="reset-pass-form" novalidate class="space-y-3">
+        <div>
+          <label for="reset-email-input" class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-300">Registered Email</label>
+          <input id="reset-email-input" type="email" placeholder="you@gmail.com" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+        </div>
+        <div id="reset-local-newpass-wrap" class="hidden space-y-3">
+          <div>
+            <label for="reset-new-pass" class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-300">New Password (min 6 chars)</label>
+            <input id="reset-new-pass" type="password" placeholder="Enter new password" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+          </div>
+          <div>
+            <label for="reset-confirm-pass" class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-300">Confirm New Password</label>
+            <input id="reset-confirm-pass" type="password" placeholder="Confirm new password" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+          </div>
+        </div>
+        <button type="submit" id="reset-submit-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-sm">Reset Password</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="app-shell" class="hidden min-h-screen pb-28">
+    <!-- Top Floating Glass Header -->
+    <header class="sticky top-0 z-40 px-3 pt-3 pb-2">
+      <div class="glass-strong max-w-5xl mx-auto rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center font-extrabold text-lg shadow-md shrink-0">π</div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="font-extrabold text-base tracking-tight" id="header-brand-name">Study<span class="text-indigo-500">π</span></span>
+              <button type="button" id="header-admin-pill" onclick="switchTab('admin')" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-pink-500/15 text-pink-500 border border-pink-500/30">ADMIN</button>
+            </div>
+            <p id="header-greeting" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Welcome</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="toggleTheme()" title="Toggle Theme" class="w-9 h-9 rounded-xl glass flex items-center justify-center text-slate-600 dark:text-amber-300 active:scale-95 transition">
+            <i id="theme-icon" class="fa-solid fa-sun text-sm"></i>
+          </button>
+          <button type="button" onclick="openNotificationsDrawer()" title="Notices" class="relative w-9 h-9 rounded-xl glass flex items-center justify-center text-slate-700 dark:text-slate-200 active:scale-95 transition">
+            <i class="fa-solid fa-bell text-sm"></i>
+            <span id="notif-badge" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-3 sm:px-4 pt-2 space-y-5">
+
+      <!-- ==================== TAB: HOME ==================== -->
+      <section id="view-home" class="space-y-5 fade-in">
+        <!-- Global Search -->
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input id="global-search-input" oninput="handleGlobalSearch(this.value)" type="text" placeholder="Search batches, lectures, PDF notes, quizzes..." class="glass-strong w-full pl-11 pr-10 py-3.5 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+          <button type="button" id="global-search-clear" onclick="clearGlobalSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-slate-500/20 text-xs flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div id="global-search-results" class="hidden glass-strong rounded-2xl p-4 space-y-2.5"></div>
+
+        <!-- Pinned Notice -->
+        <div id="pinned-notice-wrap" class="hidden glass rounded-2xl px-4 py-2.5 flex items-center gap-2.5 border-indigo-500/30 cursor-pointer" onclick="openNotificationsDrawer()"></div>
+
+        <!-- Banner Carousel -->
+        <div id="banner-section" class="relative rounded-3xl overflow-hidden shadow-xl">
+          <div id="banner-track" class="flex transition-transform duration-500 ease-out"></div>
+          <button type="button" onclick="prevBanner()" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/35 backdrop-blur-md text-white flex items-center justify-center"><i class="fa-solid fa-chevron-left text-xs"></i></button>
+          <button type="button" onclick="nextBanner()" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/35 backdrop-blur-md text-white flex items-center justify-center"><i class="fa-solid fa-chevron-right text-xs"></i></button>
+          <div id="banner-dots" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5"></div>
+        </div>
+
+        <!-- Continue Watching -->
+        <div id="continue-watching-wrap" class="hidden glass rounded-3xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"></div>
+
+        <!-- Live Classes Strip -->
+        <div id="live-section">
+          <div class="flex items-center justify-between mb-2.5 px-1">
+            <h2 class="text-base font-bold flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500 live-dot"></span> Live & Upcoming Classes
+            </h2>
+          </div>
+          <div id="live-classes-strip" class="flex gap-3 overflow-x-auto no-scrollbar pb-1"></div>
+        </div>
+
+        <!-- Featured Batches -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5 px-1">
+            <h2 class="text-base font-bold">Featured Batches</h2>
+            <button type="button" onclick="switchTab('batches')" class="text-xs font-semibold text-indigo-500 hover:underline">View All</button>
+          </div>
+          <div id="home-subject-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-2"></div>
+          <div id="home-batches-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-1"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB: BATCHES & DETAIL ==================== -->
+      <section id="view-batches" class="hidden space-y-4 fade-in">
+        <div id="batches-list-mode" class="space-y-4">
+          <div>
+            <h2 class="text-xl font-extrabold">All Batches</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Structured video lectures, live classes & PDF notes</p>
+          </div>
+          <div id="batches-subject-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+          <div id="batches-full-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <div id="batch-detail-mode" class="hidden space-y-4">
+          <button type="button" onclick="closeBatchDetail()" class="glass px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-2"><i class="fa-solid fa-arrow-left"></i> Back to Batches</button>
+          <div id="batch-detail-header" class="glass-strong rounded-3xl overflow-hidden"></div>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" id="bd-tab-recorded" onclick="switchBatchDetailTab('recorded')" class="py-2.5 rounded-2xl text-xs font-bold bg-indigo-600 text-white shadow-md">Recorded</button>
+            <button type="button" id="bd-tab-live" onclick="switchBatchDetailTab('live')" class="py-2.5 rounded-2xl text-xs font-bold glass">Live Classes</button>
+            <button type="button" id="bd-tab-notes" onclick="switchBatchDetailTab('notes')" class="py-2.5 rounded-2xl text-xs font-bold glass">PDF Notes</button>
+          </div>
+          <div id="batch-detail-content" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB: TOOLS ==================== -->
+      <section id="view-tools" class="hidden space-y-4 fade-in">
+        <div class="glass-strong p-1.5 rounded-2xl grid grid-cols-3 gap-1">
+          <button type="button" id="tool-tab-tests" onclick="switchToolSubTab('tests')" class="py-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm">Test Series</button>
+          <button type="button" id="tool-tab-pomodoro" onclick="switchToolSubTab('pomodoro')" class="py-2.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300">Focus Timer</button>
+          <button type="button" id="tool-tab-vault" onclick="switchToolSubTab('vault')" class="py-2.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300">Revision Vault</button>
+        </div>
+
+        <!-- Practice Tests -->
+        <div id="tool-panel-tests" class="space-y-4">
+          <div id="quiz-list-view" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+          <div id="quiz-runner-view" class="hidden glass-strong rounded-3xl p-5 space-y-4"></div>
+        </div>
+
+        <!-- Pomodoro Focus Timer -->
+        <div id="tool-panel-pomodoro" class="hidden">
+          <div class="glass-strong rounded-3xl p-6 text-center max-w-md mx-auto space-y-5">
+            <div class="flex items-center justify-center gap-2">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/15 text-indigo-500">Pomodoro Focus</span>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-500"><i class="fa-solid fa-fire mr-1"></i><span id="pomo-logged-mins">0</span>m Logged</span>
+            </div>
+            <div class="relative w-52 h-52 mx-auto flex items-center justify-center">
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="52" stroke="currentColor" stroke-width="8" fill="none" class="text-slate-200 dark:text-slate-800" />
+                <circle id="pomo-ring" cx="60" cy="60" r="52" stroke="url(#pomoGrad)" stroke-width="8" stroke-linecap="round" fill="none" stroke-dasharray="326.72" stroke-dashoffset="0" class="transition-all duration-500" />
+                <defs><linearGradient id="pomoGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="pomo-time-display" class="text-4xl font-extrabold tabular-nums">25:00</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400 mt-1">Deep Study</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap justify-center gap-2">
+              <button type="button" onclick="setPomodoroPreset(25)" class="glass px-3.5 py-2 rounded-xl text-xs font-bold">25m Classic</button>
+              <button type="button" onclick="setPomodoroPreset(50)" class="glass px-3.5 py-2 rounded-xl text-xs font-bold">50m Deep</button>
+              <button type="button" onclick="setPomodoroPreset(15)" class="glass px-3.5 py-2 rounded-xl text-xs font-bold">15m Sprint</button>
+            </div>
+            <div class="flex justify-center gap-3">
+              <button type="button" id="pomo-start-btn" onclick="togglePomodoro()" class="px-7 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-sm shadow-lg active:scale-95 transition"><i class="fa-solid fa-play mr-1.5"></i> Start</button>
+              <button type="button" onclick="resetPomodoro()" class="glass px-5 py-3 rounded-2xl text-sm font-bold"><i class="fa-solid fa-rotate-right"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Revision Vault -->
+        <div id="tool-panel-vault" class="hidden space-y-5">
+          <div class="glass-strong rounded-3xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-extrabold">3D Revision Flashcards</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Tap card to flip</p>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" onclick="openFlashcardModal()" class="glass px-3 py-2 rounded-xl text-xs font-bold">+ Add</button>
+                <button type="button" onclick="openAIFlashcardModal()" class="px-3 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-pink-600 text-white text-xs font-bold shadow-md"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> AI</button>
+              </div>
+            </div>
+            <div id="flashcard-stage" class="perspective-1000 h-48 cursor-pointer" onclick="flipCurrentFlashcard()">
+              <div id="flashcard-inner" class="flashcard-inner">
+                <div class="flashcard-face glass rounded-2xl p-6 flex flex-col items-center justify-center text-center border-indigo-500/30">
+                  <span id="fc-subject" class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-500 mb-3"></span>
+                  <p id="fc-front" class="text-base font-bold"></p>
+                  <span class="text-[11px] text-slate-400 mt-4"><i class="fa-solid fa-rotate mr-1"></i> Tap to flip</span>
+                </div>
+                <div class="flashcard-face flashcard-back glass-strong rounded-2xl p-6 flex flex-col items-center justify-center text-center bg-gradient-to-br from-indigo-600/20 to-purple-600/20 border-purple-500/40">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-500 mb-2">Answer / Formula</span>
+                  <p id="fc-back" class="text-sm font-semibold leading-relaxed"></p>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between">
+              <button type="button" onclick="prevFlashcard()" class="glass px-3.5 py-2 rounded-xl text-xs font-bold"><i class="fa-solid fa-chevron-left"></i></button>
+              <div class="flex items-center gap-2">
+                <span id="fc-counter" class="text-xs font-bold text-slate-500">0 / 0</span>
+                <button type="button" onclick="editCurrentFlashcard()" class="glass w-8 h-8 rounded-xl text-xs text-indigo-500"><i class="fa-solid fa-pen"></i></button>
+                <button type="button" onclick="deleteCurrentFlashcard()" class="glass w-8 h-8 rounded-xl text-xs text-rose-500"><i class="fa-solid fa-trash"></i></button>
+              </div>
+              <button type="button" onclick="nextFlashcard()" class="glass px-3.5 py-2 rounded-xl text-xs font-bold"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-3xl p-4 space-y-3">
+              <h3 class="text-sm font-extrabold"><i class="fa-solid fa-bookmark text-indigo-500 mr-1.5"></i>Bookmarked Lectures</h3>
+              <div id="vault-lectures-list" class="space-y-2"></div>
+            </div>
+            <div class="glass rounded-3xl p-4 space-y-3">
+              <h3 class="text-sm font-extrabold"><i class="fa-solid fa-file-pdf text-rose-500 mr-1.5"></i>Saved PDF Notes</h3>
+              <div id="vault-notes-list" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB: STUDYπ AI TUTOR ==================== -->
+      <section id="view-ai" class="hidden fade-in">
+        <div class="glass-strong rounded-3xl overflow-hidden flex flex-col" style="height: calc(100vh - 175px); min-height: 460px;">
+          <div class="px-4 py-3 border-b border-slate-200/40 dark:border-slate-700/40 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 text-white flex items-center justify-center shadow-md"><i class="fa-solid fa-wand-magic-sparkles text-sm"></i></div>
+              <div>
+                <h2 class="text-sm font-extrabold">Studyπ AI Tutor</h2>
+                <p class="text-[11px] text-emerald-500 font-semibold">Hindi • Hinglish • English</p>
+              </div>
+            </div>
+            <button type="button" onclick="clearAIChat()" class="text-xs font-semibold px-3 py-1.5 rounded-xl glass hover:text-rose-500 transition">Clear</button>
+          </div>
+          <div class="px-3 py-2 flex gap-2 overflow-x-auto no-scrollbar border-b border-slate-200/20 dark:border-slate-700/20">
+            <button type="button" onclick="sendQuickAIPrompt('Gauss Law ko Hindi mein formula aur derivation ke sath samjhao')" class="shrink-0 px-3 py-1.5 rounded-full glass text-[11px] font-semibold">⚡ Gauss's Law in Hindi</button>
+            <button type="button" onclick="sendQuickAIPrompt('UP Board Class 12 Physics ke top 5 important derivations batao')" class="shrink-0 px-3 py-1.5 rounded-full glass text-[11px] font-semibold">✨ Physics Derivations</button>
+            <button type="button" onclick="sendQuickAIPrompt('Class 12 Organic Chemistry ke most important named reactions short mein do')" class="shrink-0 px-3 py-1.5 rounded-full glass text-[11px] font-semibold">🧪 Named Reactions</button>
+            <button type="button" onclick="sendQuickAIPrompt('Class 12 Board Exam mein 90%+ lane ki best study strategy batao')" class="shrink-0 px-3 py-1.5 rounded-full glass text-[11px] font-semibold">🎯 90%+ Strategy</button>
+          </div>
+          <div id="ai-chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+          <form id="ai-chat-form" novalidate class="p-3 border-t border-slate-200/40 dark:border-slate-700/40 flex gap-2">
+            <input id="ai-chat-input" type="text" placeholder="Ask any Class 12 doubt..." class="glass-input flex-1 px-4 py-3 rounded-2xl text-sm" />
+            <button type="submit" class="px-4 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-sm shadow-md active:scale-95 transition"><i class="fa-solid fa-paper-plane"></i></button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== TAB: PROFILE ==================== -->
+      <section id="view-profile" class="hidden space-y-4 fade-in">
+        <div class="glass-strong rounded-3xl p-6">
+          <div class="flex flex-col sm:flex-row items-center gap-4">
+            <div id="profile-avatar-wrap" class="w-20 h-20 rounded-3xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 text-white text-2xl font-extrabold flex items-center justify-center shadow-lg overflow-hidden shrink-0">ST</div>
+            <div class="text-center sm:text-left flex-1">
+              <h2 id="profile-name-display" class="text-xl font-extrabold">Student</h2>
+              <p id="profile-target-display" class="text-xs text-slate-500 dark:text-slate-400 font-medium">Class 12 Science (UP Board)</p>
+              <p id="profile-email-display" class="text-[11px] text-indigo-500 font-semibold mt-0.5"></p>
+            </div>
+            <button type="button" onclick="openEditProfileModal()" class="glass px-4 py-2 rounded-xl text-xs font-bold"><i class="fa-solid fa-pen mr-1"></i> Edit Profile</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
+            <div class="glass rounded-2xl p-3.5 text-center"><p class="text-xl font-extrabold text-amber-500" id="stat-streak">1 🔥</p><p class="text-[11px] text-slate-500">Day Streak</p></div>
+            <div class="glass rounded-2xl p-3.5 text-center"><p class="text-xl font-extrabold text-indigo-500" id="stat-xp">0</p><p class="text-[11px] text-slate-500">XP Points</p></div>
+            <div class="glass rounded-2xl p-3.5 text-center"><p class="text-xl font-extrabold text-emerald-500" id="stat-completed">0</p><p class="text-[11px] text-slate-500">Completed</p></div>
+            <div class="glass rounded-2xl p-3.5 text-center"><p class="text-xl font-extrabold text-pink-500" id="stat-minutes">0m</p><p class="text-[11px] text-slate-500">Focus Time</p></div>
+          </div>
+        </div>
+
+        <!-- Admin Quick Access Card -->
+        <button type="button" id="profile-admin-btn" onclick="switchTab('admin')" class="hidden w-full p-4 rounded-3xl bg-gradient-to-r from-pink-600 to-indigo-600 text-white font-extrabold text-sm shadow-lg items-center justify-between">
+          <span class="flex items-center gap-2.5"><i class="fa-solid fa-shield-halved text-lg"></i> Open Admin Studio</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+
+        <div class="glass rounded-3xl p-4 space-y-2">
+          <button type="button" onclick="toggleTheme()" class="w-full flex items-center justify-between p-3 rounded-2xl hover:bg-slate-500/10 transition">
+            <span class="text-sm font-semibold flex items-center gap-3"><i class="fa-solid fa-circle-half-stroke text-indigo-500"></i> Appearance</span>
+            <span id="profile-theme-label" class="text-xs font-bold text-indigo-500">Dark Mode</span>
+          </button>
+          <button type="button" onclick="openResetModal(state.user.email)" class="w-full flex items-center justify-between p-3 rounded-2xl hover:bg-slate-500/10 transition">
+            <span class="text-sm font-semibold flex items-center gap-3"><i class="fa-solid fa-key text-amber-500"></i> Change / Reset Password</span>
+            <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+          </button>
+          <button type="button" onclick="handleLogout()" class="w-full flex items-center justify-between p-3 rounded-2xl hover:bg-rose-500/10 text-rose-500 transition">
+            <span class="text-sm font-bold flex items-center gap-3"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</span>
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB: ADMIN STUDIO (FULL CRUD) ==================== -->
+      <section id="view-admin" class="hidden space-y-4 fade-in">
+        <div class="glass-strong rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold flex items-center gap-2"><i class="fa-solid fa-shield-halved text-pink-500"></i> Admin Studio</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400" id="admin-sync-status">Checking Sync...</p>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] font-bold">
+            <span class="glass px-2.5 py-1 rounded-xl" id="adm-count-batches">0 Batches</span>
+            <span class="glass px-2.5 py-1 rounded-xl" id="adm-count-lectures">0 Lectures</span>
+            <span class="glass px-2.5 py-1 rounded-xl" id="adm-count-quizzes">0 Quizzes</span>
+          </div>
+        </div>
+
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button type="button" onclick="switchAdminTab('batches')" id="adm-tab-batches" class="adm-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">Batches</button>
+          <button type="button" onclick="switchAdminTab('lectures')" id="adm-tab-lectures" class="adm-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold glass">Lectures & Live</button>
+          <button type="button" onclick="switchAdminTab('banners')" id="adm-tab-banners" class="adm-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold glass">Banners</button>
+          <button type="button" onclick="switchAdminTab('notes')" id="adm-tab-notes" class="adm-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold glass">PDF Notes</button>
+          <button type="button" onclick="switchAdminTab('announcements')" id="adm-tab-announcements" class="adm-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold glass">Notices</button>
+          <button type="button" onclick="switchAdminTab('quizzes')" id="adm-tab-quizzes" class="adm-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold glass">Quizzes</button>
+          <button type="button" onclick="switchAdminTab('settings')" id="adm-tab-settings" class="adm-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold glass">Settings & Backup</button>
+        </div>
+
+        <div id="admin-workspace" class="space-y-4"></div>
+      </section>
+    </main>
+
+    <!-- ==================== FLOATING GLASS BOTTOM DOCK ==================== -->
+    <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[95%] max-w-lg">
+      <div class="glass-strong rounded-3xl px-2 py-2 flex items-center justify-around shadow-2xl">
+        <button type="button" onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center justify-center w-14 py-1.5 rounded-2xl text-indigo-500 bg-indigo-500/15 transition"><i class="fa-solid fa-house text-base"></i><span class="text-[10px] font-bold mt-0.5">Home</span></button>
+        <button type="button" onclick="switchTab('batches')" id="nav-batches" class="nav-btn flex flex-col items-center justify-center w-14 py-1.5 rounded-2xl text-slate-500 dark:text-slate-400 transition"><i class="fa-solid fa-layer-group text-base"></i><span class="text-[10px] font-bold mt-0.5">Batches</span></button>
+        <button type="button" onclick="switchTab('tools')" id="nav-tools" class="nav-btn flex flex-col items-center justify-center w-14 py-1.5 rounded-2xl text-slate-500 dark:text-slate-400 transition"><i class="fa-solid fa-flask text-base"></i><span class="text-[10px] font-bold mt-0.5">Tools</span></button>
+        <button type="button" onclick="switchTab('ai')" id="nav-ai" class="nav-btn flex flex-col items-center justify-center w-14 py-1.5 rounded-2xl text-slate-500 dark:text-slate-400 transition"><i class="fa-solid fa-wand-magic-sparkles text-base"></i><span class="text-[10px] font-bold mt-0.5">AI Tutor</span></button>
+        <button type="button" onclick="switchTab('profile')" id="nav-profile" class="nav-btn flex flex-col items-center justify-center w-14 py-1.5 rounded-2xl text-slate-500 dark:text-slate-400 transition"><i class="fa-solid fa-user text-base"></i><span class="text-[10px] font-bold mt-0.5">Profile</span></button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ==================== UPGRADED PW/UNACADEMY VIDEO PLAYER MODAL ==================== -->
+  <div id="video-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-0 sm:p-4 overflow-y-auto">
+    <div class="glass-strong w-full max-w-4xl sm:rounded-3xl overflow-hidden my-auto fade-in flex flex-col max-h-screen">
+      <div class="px-4 py-2.5 flex items-center justify-between border-b border-white/10">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0">π</span>
+          <div class="min-w-0">
+            <h3 id="player-title" class="text-xs sm:text-sm font-bold truncate">Lecture</h3>
+            <p id="player-meta" class="text-[11px] text-slate-400 truncate"></p>
+          </div>
+        </div>
+        <button type="button" onclick="closeVideoPlayer()" class="w-8 h-8 rounded-full glass flex items-center justify-center hover:bg-rose-500/20 hover:text-rose-500"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div id="player-stage" class="relative w-full aspect-video bg-black select-none overflow-hidden">
+        <div id="yt-player-container" class="w-full h-full pointer-events-none"></div>
+        <video id="mp4-player" class="hidden w-full h-full object-contain" playsinline></video>
+
+        <!-- Double-Tap Gesture Layer -->
+        <div id="player-touch-layer" class="absolute inset-0 z-10 grid grid-cols-3">
+          <div onclick="handlePlayerTap('left')" class="h-full"></div>
+          <div onclick="handlePlayerTap('center')" class="h-full"></div>
+          <div onclick="handlePlayerTap('right')" class="h-full"></div>
+        </div>
+
+        <div id="seek-left-ripple" class="hidden pointer-events-none absolute left-8 top-1/2 -translate-y-1/2 z-20 bg-black/60 backdrop-blur-md text-white px-4 py-2 rounded-full text-xs font-extrabold"><i class="fa-solid fa-backward mr-1"></i> -10s</div>
+        <div id="seek-right-ripple" class="hidden pointer-events-none absolute right-8 top-1/2 -translate-y-1/2 z-20 bg-black/60 backdrop-blur-md text-white px-4 py-2 rounded-full text-xs font-extrabold">+10s <i class="fa-solid fa-forward ml-1"></i></div>
+
+        <button type="button" id="player-unlock-pill" onclick="toggleScreenLock()" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-30 px-4 py-1.5 rounded-full bg-black/70 backdrop-blur-md text-white text-xs font-bold border border-white/20">
+          <i class="fa-solid fa-lock mr-1.5 text-amber-400"></i> Locked • Tap to Unlock
+        </button>
+
+        <!-- Custom Glass Controls -->
+        <div id="player-controls-overlay" class="absolute inset-0 z-20 flex flex-col justify-between p-3 bg-gradient-to-t from-black/80 via-transparent to-black/45 transition-opacity duration-250 pointer-events-none">
+          <div class="flex items-center justify-between pointer-events-auto">
+            <span id="player-live-pill" class="hidden px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-white live-dot"></span> LIVE</span>
+            <div class="flex items-center gap-1.5 ml-auto">
+              <button type="button" onclick="toggleScreenLock()" title="Lock Screen" class="w-8 h-8 rounded-full bg-black/50 backdrop-blur-md text-white text-xs flex items-center justify-center"><i class="fa-solid fa-lock-open"></i></button>
+              <select id="player-speed-select" onchange="changePlaybackSpeed(this.value)" class="bg-black/60 backdrop-blur-md text-white text-[11px] font-bold px-2 py-1 rounded-lg border border-white/20">
+                <option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="1.75">1.75x</option><option value="2">2x</option>
+              </select>
+              <select id="player-quality-select" onchange="changePlaybackQuality(this.value)" class="bg-black/60 backdrop-blur-md text-white text-[11px] font-bold px-2 py-1 rounded-lg border border-white/20">
+                <option value="default">Auto</option><option value="hd1080">1080p</option><option value="hd720">720p</option><option value="large">480p</option><option value="medium">360p</option><option value="small">240p</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-center gap-6 pointer-events-auto">
+            <button type="button" onclick="seekPlayerBy(-10)" class="w-11 h-11 rounded-full bg-black/50 backdrop-blur-md text-white flex items-center justify-center active:scale-90 transition"><i class="fa-solid fa-rotate-left"></i></button>
+            <button type="button" id="player-play-btn" onclick="togglePlayPause()" class="w-14 h-14 rounded-full bg-indigo-600/90 backdrop-blur-md text-white text-xl flex items-center justify-center shadow-lg active:scale-90 transition"><i class="fa-solid fa-pause"></i></button>
+            <button type="button" onclick="seekPlayerBy(10)" class="w-11 h-11 rounded-full bg-black/50 backdrop-blur-md text-white flex items-center justify-center active:scale-90 transition"><i class="fa-solid fa-rotate-right"></i></button>
+          </div>
+
+          <div class="space-y-1.5 pointer-events-auto">
+            <input id="player-seek-bar" type="range" min="0" max="100" value="0" step="0.1" oninput="handleSeekInput(this.value)" class="seek-slider w-full" />
+            <div class="flex items-center justify-between text-[11px] font-bold text-white">
+              <span id="player-time-label" class="tabular-nums">00:00 / 00:00</span>
+              <button type="button" onclick="togglePlayerFullscreen()" class="w-8 h-8 rounded-lg bg-black/50 backdrop-blur-md flex items-center justify-center"><i class="fa-solid fa-expand"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Below-Player Tabs -->
+      <div class="p-3 sm:p-4 space-y-3 overflow-y-auto flex-1">
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" id="ptab-overview" onclick="switchPlayerTab('overview')" class="py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">Overview</button>
+          <button type="button" id="ptab-notes" onclick="switchPlayerTab('notes')" class="py-2 rounded-xl text-xs font-bold glass">Timestamps</button>
+          <button type="button" id="ptab-chat" onclick="switchPlayerTab('chat')" class="py-2 rounded-xl text-xs font-bold glass">Live Chat</button>
+        </div>
+
+        <div id="ppanel-overview" class="space-y-3">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="player-bookmark-btn" onclick="toggleCurrentLectureBookmark()" class="glass px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5"></button>
+            <button type="button" id="player-complete-btn" onclick="toggleCurrentLectureComplete()" class="glass px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5"></button>
+            <button type="button" id="player-pdf-btn" onclick="openCurrentLecturePDF()" class="glass px-3 py-2 rounded-xl text-xs font-bold text-rose-500 flex items-center gap-1.5"><i class="fa-solid fa-file-pdf"></i> Attached PDF</button>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <button type="button" onclick="playAdjacentLecture(-1)" class="glass flex-1 py-2.5 rounded-xl text-xs font-bold"><i class="fa-solid fa-backward-step mr-1"></i> Previous</button>
+            <button type="button" onclick="playAdjacentLecture(1)" class="glass flex-1 py-2.5 rounded-xl text-xs font-bold">Next <i class="fa-solid fa-forward-step ml-1"></i></button>
+          </div>
+        </div>
+
+        <div id="ppanel-notes" class="hidden space-y-2.5">
+          <form onsubmit="addPersonalNote(event)" novalidate class="flex gap-2">
+            <input id="personal-note-input" type="text" placeholder="Save note at current timestamp..." class="glass-input flex-1 px-3.5 py-2 rounded-xl text-xs" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Save</button>
+          </form>
+          <div id="personal-notes-list" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
+        </div>
+
+        <div id="ppanel-chat" class="hidden space-y-2">
+          <div id="live-chat-messages" class="glass rounded-2xl p-3 h-40 overflow-y-auto space-y-2 text-xs"></div>
+          <form onsubmit="sendLiveChatMessage(event)" novalidate class="flex gap-2">
+            <input id="live-chat-input" type="text" placeholder="Ask a doubt or chat live..." class="glass-input flex-1 px-3.5 py-2 rounded-xl text-xs" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Send</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PDF VIEWER MODAL ==================== -->
+  <div id="pdf-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-3">
+    <div class="glass-strong w-full max-w-3xl rounded-3xl overflow-hidden flex flex-col h-[82vh] fade-in">
+      <div class="px-4 py-3 flex items-center justify-between border-b border-white/10">
+        <h3 id="pdf-modal-title" class="text-sm font-bold truncate">PDF</h3>
+        <div class="flex items-center gap-2">
+          <a id="pdf-external-link" href="#" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Open / Download</a>
+          <button type="button" onclick="closePDFModal()" class="w-8 h-8 rounded-full glass flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+      <iframe id="pdf-iframe" class="flex-1 w-full bg-slate-900/50" src=""></iframe>
+    </div>
+  </div>
+
+  <!-- ==================== NOTIFICATIONS DRAWER ==================== -->
+  <div id="notif-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex justify-end">
+    <div class="glass-strong w-full max-w-sm h-full p-5 flex flex-col fade-in">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+        <h3 class="text-base font-extrabold">Notices & Alerts</h3>
+        <button type="button" onclick="closeNotificationsDrawer()" class="w-8 h-8 rounded-full glass flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="notif-list" class="flex-1 overflow-y-auto py-4 space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- ==================== CONFIRMATION MODAL ==================== -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-strong w-full max-w-xs rounded-3xl p-5 space-y-4 fade-in text-center">
+      <div class="w-12 h-12 rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center mx-auto text-xl"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      <div>
+        <h3 class="text-base font-extrabold" id="confirm-title">Confirm Action</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1" id="confirm-msg">Are you sure?</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="closeConfirmModal(false)" class="glass py-2.5 rounded-xl text-xs font-bold">Cancel</button>
+        <button type="button" onclick="closeConfirmModal(true)" class="py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== EDIT PROFILE MODAL ==================== -->
+  <div id="edit-profile-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-strong w-full max-w-sm rounded-3xl p-6 space-y-4 fade-in">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold">Edit Profile</h3>
+        <button type="button" onclick="closeEditProfileModal()" class="w-8 h-8 rounded-full glass flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="saveProfileEdit(event)" novalidate class="space-y-3">
+        <input id="edit-name-input" type="text" placeholder="Full Name" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+        <select id="edit-target-input" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm">
+          <option value="Class 12 Science (UP Board)">Class 12 Science (UP Board)</option>
+          <option value="Class 12 CBSE/Other">Class 12 CBSE/Other</option>
+          <option value="Class 10 Board">Class 10 Board</option>
+          <option value="JEE / NEET">JEE / NEET</option>
+        </select>
+        <div class="flex items-center gap-2">
+          <input id="edit-avatar-input" type="hidden" />
+          <label class="glass flex-1 py-2.5 px-3 rounded-xl text-xs font-bold text-center cursor-pointer"><i class="fa-solid fa-camera mr-1.5 text-indigo-500"></i>Upload Avatar Photo<input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this,'edit-avatar-input','edit-avatar-prev')" /></label>
+          <img id="edit-avatar-prev" class="hidden w-10 h-10 rounded-xl object-cover" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-bold text-sm">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MANUAL FLASHCARD MODAL ==================== -->
+  <div id="fc-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-strong w-full max-w-sm rounded-3xl p-6 space-y-4 fade-in">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold" id="fc-modal-title">Add Flashcard</h3>
+        <button type="button" onclick="closeFlashcardModal()" class="w-8 h-8 rounded-full glass flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="saveManualFlashcard(event)" novalidate class="space-y-3">
+        <input id="fc-in-subject" placeholder="Subject (e.g. Physics)" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-xs" />
+        <input id="fc-in-front" placeholder="Question / Formula Name" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-xs" />
+        <textarea id="fc-in-back" rows="3" placeholder="Answer / Formula" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-xs"></textarea>
+        <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-bold text-xs">Save Flashcard</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== AI FLASHCARD MODAL ==================== -->
+  <div id="ai-fc-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-strong w-full max-w-sm rounded-3xl p-6 space-y-4 fade-in">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold"><i class="fa-solid fa-wand-magic-sparkles text-indigo-500 mr-1.5"></i>AI Flashcards</h3>
+        <button type="button" onclick="closeAIFlashcardModal()" class="w-8 h-8 rounded-full glass flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="generateAIFlashcards(event)" novalidate class="space-y-3">
+        <input id="ai-fc-topic" type="text" placeholder="Topic (e.g. Ray Optics, Integration)" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+        <button type="submit" id="ai-fc-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-pink-600 text-white font-bold text-sm">Generate 3 Flashcards</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- YouTube IFrame API -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+
+  <!-- ==================== MAIN APPLICATION MODULE ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+      createUserWithEmailAndPassword, sendPasswordResetEmail, signOut,
+      signInWithCustomToken, signInAnonymously
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, deleteDoc, collection, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    //  STUDYPI_CONFIG — PASTE YOUR FIREBASE KEYS HERE BEFORE GITHUB DEPLOYMENT
+    // =========================================================================
+    const STUDYPI_CONFIG = {
+      appId: "studypi-prod-v31",
+      firebaseConfig: {
+        apiKey: "",
+        authDomain: "",
+        projectId: "",
+        storageBucket: "",
+        messagingSenderId: "",
+        appId: ""
+      },
+      adminEmails: ["sandipzofficial@gmail.com"],
+      aiProxyUrl: "",
+      geminiApiKey: ""
+    };
+    // =========================================================================
+
+    const activeAppId = typeof __app_id !== 'undefined' ? __app_id : STUDYPI_CONFIG.appId;
+    const hasUserFbKeys = Boolean(
+      STUDYPI_CONFIG.firebaseConfig?.apiKey &&
+      !STUDYPI_CONFIG.firebaseConfig.apiKey.startsWith('YOUR_') &&
+      STUDYPI_CONFIG.firebaseConfig.projectId
+    );
+    const hasSandboxFbConfig = typeof __firebase_config !== 'undefined' && Boolean(__firebase_config);
+    const isProductionFirebase = hasUserFbKeys;
+    const isSandboxFirebase = !isProductionFirebase && hasSandboxFbConfig;
+
+    let fbApp = null, auth = null, db = null, firebaseConnected = false, currentAuthUser = null;
+    let unsubList = [], unsubChat = null;
+
+    // ==================== INDEXEDDB STORAGE (WITH IN-MEMORY FALLBACK) ====================
+    const memStore = {};
+    function idbOpen() {
+      return new Promise((resolve, reject) => {
+        try {
+          const req = indexedDB.open('studypi_v31_db', 1);
+          req.onupgradeneeded = () => req.result.createObjectStore('kv');
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        } catch (e) { reject(e); }
+      });
+    }
+    async function idbSet(key, val) {
+      memStore[key] = val;
+      try {
+        const idb = await idbOpen();
+        const tx = idb.transaction('kv', 'readwrite');
+        tx.objectStore('kv').put(val, key);
+      } catch (e) {}
+    }
+    async function idbGet(key) {
+      try {
+        const idb = await idbOpen();
+        const res = await new Promise(r => {
+          const req = idb.transaction('kv', 'readonly').objectStore('kv').get(key);
+          req.onsuccess = () => r(req.result);
+          req.onerror = () => r(undefined);
+        });
+        if (res !== undefined) return res;
+      } catch (e) {}
+      return memStore[key] ?? null;
+    }
+
+    // ==================== SHA-256 HASHING ====================
+    async function hashPasswordSHA256(password, salt = 'studypi_v31') {
+      try {
+        const data = new TextEncoder().encode(`${salt}:${password}`);
+        const hashBuf = await crypto.subtle.digest('SHA-256', data);
+        return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      } catch (e) {
+        // Fallback deterministic hash for non-HTTPS local preview
+        let h = 2166136261;
+        const s = `${salt}:${password}`;
+        for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+        return (h >>> 0).toString(16);
+      }
+    }
+
+    // ==================== HELPERS ====================
+    function esc(str) {
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    window.showToast = function(msg, type = 'success') {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const icon = type === 'error' ? 'fa-circle-exclamation text-rose-500' : type === 'info' ? 'fa-circle-info text-indigo-500' : 'fa-circle-check text-emerald-500';
+      el.className = 'toast-item glass-strong px-4 py-3 rounded-2xl flex items-center gap-2.5 text-xs font-semibold shadow-xl';
+      el.innerHTML = `<i class="fa-solid ${icon} text-sm"></i><span class="flex-1">${esc(msg)}</span>`;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = '0.25s'; setTimeout(() => el.remove(), 260); }, 2800);
+    };
+
+    let confirmResolver = null;
+    window.askConfirm = function(title, msg) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-msg').textContent = msg;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+      return new Promise(res => { confirmResolver = res; });
+    };
+    window.closeConfirmModal = function(val) {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      if (confirmResolver) { confirmResolver(val); confirmResolver = null; }
+    };
+
+    function compressImageFile(file, maxWidth = 800, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.handleImageUpload = async function(fileInput, targetInputId, previewImgId) {
+      const file = fileInput.files?.[0];
+      if (!file) return;
+      try {
+        showToast('Compressing image...', 'info');
+        const dataUrl = await compressImageFile(file, 800, 0.72);
+        document.getElementById(targetInputId).value = dataUrl;
+        const prev = document.getElementById(previewImgId);
+        if (prev) { prev.src = dataUrl; prev.classList.remove('hidden'); }
+        showToast('Image ready & compressed!');
+      } catch (e) { showToast('Failed to process image', 'error'); }
+    };
+
+    // ==================== STARTER UP BOARD CLASS 12 SEED DATA ====================
+    const SEED_DATA = {
+      banners: [
+        { id: 'ban_1', title: 'UP Board Class 12 Science 2027', subtitle: 'Complete Physics, Chemistry & Maths with Daily Live Classes & PDF Notes', badge: 'BOARD 2027', targetBatchId: 'bat_phy12', gradient: 'from-indigo-600 via-purple-600 to-pink-600', image: '' },
+        { id: 'ban_2', title: 'Free Chapter-Wise Test Series', subtitle: 'Practice timed MCQs & earn XP with instant solutions', badge: 'TEST SERIES', targetBatchId: '', gradient: 'from-cyan-600 via-blue-600 to-indigo-700', image: '' }
+      ],
+      batches: [
+        { id: 'bat_phy12', title: 'Shikhar Physics — Class 12', subject: 'Physics', target: 'Class 12 Science (UP Board)', teacher: 'Sandip Sir', badge: 'FREE', priceLabel: 'FREE', description: 'Complete Electrostatics, Current Electricity, Optics & Modern Physics with derivations.', thumbnail: '', featured: true },
+        { id: 'bat_chem12', title: 'Rasayan Vigyan — Organic & Physical', subject: 'Chemistry', target: 'Class 12 Science (UP Board)', teacher: 'Studyπ Faculty', badge: 'NEW', priceLabel: 'FREE', description: 'Solutions, Electrochemistry & all Named Reactions with crisp Hindi+English notes.', thumbnail: '', featured: true },
+        { id: 'bat_math12', title: 'Calculus & Vectors Mastery', subject: 'Maths', target: 'Class 12 Science (UP Board)', teacher: 'Studyπ Faculty', badge: 'LIVE', priceLabel: 'FREE', description: 'Differentiation, Integration, Differential Equations & 3D Geometry.', thumbnail: '', featured: true }
+      ],
+      lectures: [
+        { id: 'lec_1', batchId: 'bat_phy12', title: 'Electrostatics L1 — Coulomb Law & Electric Field', subject: 'Physics', videoUrl: 'https://www.youtube.com/watch?v=x1-SibwvwuU', duration: '38:20', type: 'Recorded', scheduledTime: '', sortOrder: 1, pdfUrl: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', thumbnail: '' },
+        { id: 'lec_2', batchId: 'bat_phy12', title: 'Gauss Law Complete Derivation — LIVE Doubt Session', subject: 'Physics', videoUrl: 'https://www.youtube.com/watch?v=q1c1M6V8k8I', duration: '45:00', type: 'Live Now', scheduledTime: 'Live Now', sortOrder: 2, pdfUrl: '', thumbnail: '' },
+        { id: 'lec_3', batchId: 'bat_chem12', title: 'Haloalkanes & Haloarenes — SN1 vs SN2 Mechanism', subject: 'Chemistry', videoUrl: 'https://www.youtube.com/watch?v=bka20Q9TN6M', duration: '32:10', type: 'Recorded', scheduledTime: '', sortOrder: 1, pdfUrl: '', thumbnail: '' }
+      ],
+      notes: [
+        { id: 'note_1', batchId: 'bat_phy12', subject: 'Physics', title: 'Chapter 1: Electric Charges & Fields — Handwritten Notes', chapter: 'Electrostatics', sizeLabel: '2.1 MB', url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf' }
+      ],
+      announcements: [
+        { id: 'ann_1', title: 'Welcome to Studyπ v3.1 Liquid Glass Pro!', tag: 'Update', body: 'All UP Board Class 12 Science batches, AI Tutor & Practice Tests are now live.', pinned: true, date: 'Today' }
+      ],
+      quizzes: [
+        {
+          id: 'quiz_1', title: 'Electrostatics & Gauss Law — Rapid Test', subject: 'Physics', timeLimit: 10, xpReward: 50,
+          questions: [
+            { q: 'SI unit of Electric Flux (Φ) is:', options: ['N·m²/C', 'N/C', 'J/C', 'C/m²'], ans: 0, exp: 'Electric flux Φ = E·A, so unit is (N/C)·m² = N·m²/C.' },
+            { q: 'According to Gauss Law, total flux through a closed surface is:', options: ['q × ε₀', 'q / ε₀', 'ε₀ / q', 'Zero always'], ans: 1, exp: 'Gauss Law states Φ = q_enclosed / ε₀.' }
+          ]
+        }
+      ]
+    };
+
+    // ==================== APPLICATION STATE ====================
+    const SUBJECTS = ['All', 'Physics', 'Chemistry', 'Maths', 'Biology', 'Hindi', 'English'];
+    const state = {
+      settings: {
+        brandName: 'Studyπ',
+        tagline: 'Class 12 & Board Smart Learning Platform',
+        adminEmails: [...STUDYPI_CONFIG.adminEmails],
+        aiProxyUrl: STUDYPI_CONFIG.aiProxyUrl,
+        geminiApiKey: STUDYPI_CONFIG.geminiApiKey
+      },
+      user: {
+        uid: '', name: 'Student', email: '', target: 'Class 12 Science (UP Board)', avatar: '',
+        streak: 1, xp: 0, studyMinutes: 0,
+        completedLectures: [], bookmarkedLectures: [], bookmarkedNotes: [],
+        personalNotes: {}, playbackPositions: {},
+        flashcards: [{ subject: 'Physics', front: 'Gauss Law Formula', back: 'Φ = ∮ E · dA = q_enclosed / ε₀' }],
+        lastWatchedId: null
+      },
+      batches: [], lectures: [], banners: [], notes: [], announcements: [], quizzes: [],
+      activeTab: 'home', activeToolSubTab: 'tests', activeAdminTab: 'batches',
+      selectedSubject: 'All', activeBatchId: null, batchDetailTab: 'recorded',
+      bannerIndex: 0, authMode: 'login',
+      aiMessages: [{ role: 'ai', text: 'Namaste! Main **Studyπ AI** hoon. Class 12 Physics, Chemistry, Maths, Hindi ya English ka koi bhi doubt poochho!' }],
+      editingId: null, quizBuilderQuestions: [], editingQuizQIdx: null,
+      flashcardIndex: 0, editingFcIdx: null
+    };
+
+    function isUserAdmin() {
+      const em = (state.user.email || '').toLowerCase().trim();
+      if (!em) return false;
+      const list = [...STUDYPI_CONFIG.adminEmails, ...(state.settings.adminEmails || [])].map(x => x.toLowerCase().trim());
+      return list.includes(em);
+    }
+
+    // ==================== AUTH UI (BOUND SYNCHRONOUSLY ON DOMContentLoaded) ====================
+    function showAuthError(msg) {
+      const box = document.getElementById('auth-inline-error');
+      const txt = document.getElementById('auth-inline-error-text');
+      if (!msg) { box.classList.add('hidden'); txt.textContent = ''; return; }
+      txt.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    window.switchAuthTab = function(mode) {
+      state.authMode = mode;
+      showAuthError('');
+      const isSignup = mode === 'signup';
+      document.getElementById('auth-tab-login').className = !isSignup
+        ? 'py-2.5 text-sm font-bold rounded-xl bg-white dark:bg-slate-700 shadow-sm transition'
+        : 'py-2.5 text-sm font-bold rounded-xl text-slate-600 dark:text-slate-300 transition';
+      document.getElementById('auth-tab-signup').className = isSignup
+        ? 'py-2.5 text-sm font-bold rounded-xl bg-white dark:bg-slate-700 shadow-sm transition'
+        : 'py-2.5 text-sm font-bold rounded-xl text-slate-600 dark:text-slate-300 transition';
+      document.getElementById('auth-name-wrap').classList.toggle('hidden', !isSignup);
+      document.getElementById('auth-stream-wrap').classList.toggle('hidden', !isSignup);
+      document.getElementById('auth-confirm-wrap').classList.toggle('hidden', !isSignup);
+      document.getElementById('forgot-pass-btn').classList.toggle('hidden', isSignup);
+      document.getElementById('auth-submit-btn').textContent = isSignup ? 'Create Account' : 'Sign In';
+    };
+
+    window.openResetModal = function(prefillEmail = '') {
+      const em = prefillEmail || document.getElementById('auth-email')?.value.trim() || '';
+      document.getElementById('reset-email-input').value = em;
+      document.getElementById('reset-new-pass').value = '';
+      document.getElementById('reset-confirm-pass').value = '';
+      const fb = document.getElementById('reset-feedback');
+      fb.classList.add('hidden');
+      const localWrap = document.getElementById('reset-local-newpass-wrap');
+      if (isProductionFirebase) {
+        localWrap.classList.add('hidden');
+        document.getElementById('reset-submit-btn').textContent = 'Send Reset Email';
+      } else {
+        localWrap.classList.remove('hidden');
+        document.getElementById('reset-submit-btn').textContent = 'Update Password';
+      }
+      document.getElementById('reset-pass-modal').classList.remove('hidden');
+    };
+
+    window.closeResetModal = function() {
+      document.getElementById('reset-pass-modal').classList.add('hidden');
+    };
+
+    function showResetFeedback(msg, isError = false) {
+      const fb = document.getElementById('reset-feedback');
+      fb.className = isError
+        ? 'p-3 rounded-2xl text-xs font-semibold bg-rose-500/15 border border-rose-500/30 text-rose-500'
+        : 'p-3 rounded-2xl text-xs font-semibold bg-emerald-500/15 border border-emerald-500/30 text-emerald-500';
+      fb.textContent = msg;
+      fb.classList.remove('hidden');
+    }
+
+    async function handleResetPasswordSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('reset-email-input').value.trim().toLowerCase();
+      if (!email || !email.includes('@')) {
+        showResetFeedback('Please enter a valid email address / सही ईमेल डालें।', true);
+        return;
+      }
+      if (isProductionFirebase && auth) {
+        try {
+          await sendPasswordResetEmail(auth, email);
+          showResetFeedback('Reset link sent! Check your inbox / आपके ईमेल पर पासवर्ड रीसेट लिंक भेज दिया गया है।', false);
+          showToast('Password reset email sent!');
+        } catch (err) {
+          showResetFeedback(friendlyFirebaseError(err), true);
+        }
+      } else {
+        const newPass = document.getElementById('reset-new-pass').value;
+        const confPass = document.getElementById('reset-confirm-pass').value;
+        const accounts = (await idbGet('studypi_accounts')) || {};
+        if (!accounts[email]) {
+          showResetFeedback('This email is not registered yet. Tap "Create Account" first / यह ईमेल रजिस्टर्ड नहीं है।', true);
+          return;
+        }
+        if (newPass.length < 6) {
+          showResetFeedback('New password must be at least 6 characters / नया पासवर्ड कम से कम 6 अक्षरों का होना चाहिए।', true);
+          return;
+        }
+        if (newPass !== confPass) {
+          showResetFeedback('Passwords do not match / दोनों पासवर्ड मेल नहीं खा रहे हैं।', true);
+          return;
+        }
+        accounts[email].passHash = await hashPasswordSHA256(newPass, email);
+        await idbSet('studypi_accounts', accounts);
+        showResetFeedback('Password updated successfully! You can now Sign In / पासवर्ड बदल दिया गया है।', false);
+        showToast('Password updated successfully!');
+        setTimeout(() => closeResetModal(), 1200);
+      }
+    }
+
+    function friendlyFirebaseError(err) {
+      const code = err?.code || '';
+      if (code === 'auth/operation-not-allowed') return 'Firebase Console में Email/Password Sign-in ON करें (Authentication → Sign-in method).';
+      if (code === 'auth/user-not-found') return 'Account not found. Tap "Create Account" to sign up first.';
+      if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') return 'Incorrect email or password.';
+      if (code === 'auth/email-already-in-use') return 'Email already registered. Tap "Sign In" instead.';
+      if (code === 'auth/weak-password') return 'Password must be at least 6 characters.';
+      return (err?.message || 'Authentication error').replace('Firebase: ', '');
+    }
+
+    async function handleLocalAuth(email, pass, name, stream) {
+      const normEmail = email.toLowerCase();
+      const accounts = (await idbGet('studypi_accounts')) || {};
+      const passHash = await hashPasswordSHA256(pass, normEmail);
+
+      if (state.authMode === 'signup') {
+        if (accounts[normEmail]) {
+          showAuthError('This email is already registered. Tap "Sign In" above.');
+          return;
+        }
+        const uid = 'usr_' + Date.now();
+        accounts[normEmail] = { uid, email: normEmail, name, target: stream, passHash, createdAt: Date.now() };
+        await idbSet('studypi_accounts', accounts);
+        await idbSet('studypi_active_email', normEmail);
+        await ensureSandboxAuth();
+        state.user = { ...state.user, uid: currentAuthUser?.uid || uid, email: normEmail, name, target: stream };
+        await saveUserProfile();
+        enterApp();
+        showToast('Account created! Welcome to Studyπ');
+      } else {
+        const acc = accounts[normEmail];
+        if (!acc) {
+          showAuthError('Account not registered yet. Tap "Create Account" above to sign up first.');
+          return;
+        }
+        if (acc.passHash !== passHash) {
+          showAuthError('Incorrect password. Tap "Forgot Password?" to reset it.');
+          return;
+        }
+        await idbSet('studypi_active_email', normEmail);
+        await ensureSandboxAuth();
+        const savedProf = await idbGet(`user_profile_${normEmail}`);
+        if (savedProf) state.user = { ...state.user, ...savedProf, email: normEmail };
+        else state.user = { ...state.user, uid: currentAuthUser?.uid || acc.uid, email: normEmail, name: acc.name, target: acc.target };
+        enterApp();
+        showToast('Signed in successfully!');
+      }
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      showAuthError('');
+      const email = document.getElementById('auth-email').value.trim();
+      const pass = document.getElementById('auth-password').value;
+      const name = document.getElementById('auth-name').value.trim();
+      const stream = document.getElementById('auth-stream').value;
+      const confirmPass = document.getElementById('auth-confirm').value;
+
+      if (state.authMode === 'signup' && !name) {
+        showAuthError('Please enter your Full Name.');
+        return;
+      }
+      if (!email || !email.includes('@')) {
+        showAuthError('Please enter a valid Email Address.');
+        return;
+      }
+      if (pass.length < 6) {
+        showAuthError('Password must be at least 6 characters.');
+        return;
+      }
+      if (state.authMode === 'signup' && pass !== confirmPass) {
+        showAuthError('Passwords do not match.');
+        return;
+      }
+
+      const btn = document.getElementById('auth-submit-btn');
+      btn.disabled = true;
+
+      if (isProductionFirebase && auth) {
+        try {
+          if (state.authMode === 'signup') {
+            const cred = await createUserWithEmailAndPassword(auth, email, pass);
+            currentAuthUser = cred.user;
+            state.user = { ...state.user, uid: cred.user.uid, email, name, target: stream };
+            await saveUserProfile();
+            showToast('Account created! Welcome to Studyπ');
+          } else {
+            await signInWithEmailAndPassword(auth, email, pass);
+            showToast('Signed in successfully!');
+          }
+        } catch (err) {
+          showAuthError(friendlyFirebaseError(err));
+        }
+      } else {
+        await handleLocalAuth(email, pass, name, stream);
+      }
+      btn.disabled = false;
+    }
+
+    window.handleLogout = async function() {
+      clearSubscriptions();
+      if (isProductionFirebase && auth) { try { await signOut(auth); } catch (e) {} }
+      await idbSet('studypi_active_email', null);
+      currentAuthUser = null;
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+      showToast('Signed out', 'info');
+    };
+
+    // ==================== SYNCHRONOUS EVENT BINDING ON DOMContentLoaded ====================
+    function bindCoreUIEvents() {
+      document.getElementById('auth-tab-login').addEventListener('click', () => switchAuthTab('login'));
+      document.getElementById('auth-tab-signup').addEventListener('click', () => switchAuthTab('signup'));
+      document.getElementById('forgot-pass-btn').addEventListener('click', () => openResetModal());
+      document.getElementById('close-reset-modal-btn').addEventListener('click', () => closeResetModal());
+      document.getElementById('auth-form').addEventListener('submit', handleAuthSubmit);
+      document.getElementById('reset-pass-form').addEventListener('submit', handleResetPasswordSubmit);
+      document.getElementById('ai-chat-form').addEventListener('submit', handleAIChatSubmit);
+      document.getElementById('toggle-pass-btn').addEventListener('click', () => {
+        const inp = document.getElementById('auth-password');
+        const ic = document.querySelector('#toggle-pass-btn i');
+        const isPass = inp.type === 'password';
+        inp.type = isPass ? 'text' : 'password';
+        ic.className = isPass ? 'fa-regular fa-eye-slash text-sm' : 'fa-regular fa-eye text-sm';
+      });
+    }
+
+    // ==================== ASYNC FIREBASE & DATA SYNC ====================
+    async function ensureSandboxAuth() {
+      if (!isSandboxFirebase || !auth) return;
+      if (auth.currentUser) { currentAuthUser = auth.currentUser; return; }
+      try {
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          currentAuthUser = (await signInWithCustomToken(auth, __initial_auth_token)).user;
+        } else {
+          currentAuthUser = (await signInAnonymously(auth)).user;
+        }
+      } catch (e) {}
+    }
+
+    async function savePublicDoc(colName, id, data) {
+      if (firebaseConnected && db && currentAuthUser) {
+        try { await setDoc(doc(db, 'artifacts', activeAppId, 'public', 'data', colName, String(id)), data); } catch (e) {}
+      }
+      await idbSet(`public_${colName}`, state[colName]);
+    }
+    async function removePublicDoc(colName, id) {
+      if (firebaseConnected && db && currentAuthUser) {
+        try { await deleteDoc(doc(db, 'artifacts', activeAppId, 'public', 'data', colName, String(id))); } catch (e) {}
+      }
+      await idbSet(`public_${colName}`, state[colName]);
+    }
+    async function saveSettingsDoc() {
+      if (firebaseConnected && db && currentAuthUser) {
+        try { await setDoc(doc(db, 'artifacts', activeAppId, 'public', 'data', 'settings', 'app'), state.settings); } catch (e) {}
+      }
+      await idbSet('public_settings', state.settings);
+    }
+    async function saveUserProfile() {
+      if (state.user.email) await idbSet(`user_profile_${state.user.email.toLowerCase()}`, state.user);
+      if (firebaseConnected && db && currentAuthUser) {
+        try { await setDoc(doc(db, 'artifacts', activeAppId, 'users', currentAuthUser.uid, 'profile', 'main'), state.user); } catch (e) {}
+      }
+    }
+
+    function clearSubscriptions() {
+      unsubList.forEach(u => { try { u(); } catch (e) {} });
+      unsubList = [];
+    }
+
+    async function seedIfEmpty() {
+      const seeded = await idbGet('studypi_seeded_v31');
+      if (!seeded && state.batches.length === 0) {
+        for (const col of ['banners', 'batches', 'lectures', 'notes', 'announcements', 'quizzes']) {
+          state[col] = JSON.parse(JSON.stringify(SEED_DATA[col]));
+          await idbSet(`public_${col}`, state[col]);
+        }
+        await idbSet('studypi_seeded_v31', true);
+      }
+    }
+
+    async function subscribeAllData() {
+      clearSubscriptions();
+      for (const col of ['batches', 'lectures', 'banners', 'notes', 'announcements', 'quizzes']) {
+        const saved = await idbGet(`public_${col}`);
+        if (Array.isArray(saved)) state[col] = saved;
+      }
+      const savedSet = await idbGet('public_settings');
+      if (savedSet) state.settings = { ...state.settings, ...savedSet };
+      await seedIfEmpty();
+      renderAll();
+
+      if (firebaseConnected && db && currentAuthUser) {
+        ['batches', 'lectures', 'banners', 'notes', 'announcements', 'quizzes'].forEach(colName => {
+          const u = onSnapshot(collection(db, 'artifacts', activeAppId, 'public', 'data', colName), (snap) => {
+            if (snap.docs.length > 0) {
+              state[colName] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+              renderAll();
+            }
+          }, () => {});
+          unsubList.push(u);
+        });
+      }
+    }
+
+    function enterApp() {
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      subscribeAllData();
+      renderAll();
+    }
+
+    async function initBackendAsync() {
+      let resolvedCfg = null;
+      if (isProductionFirebase) resolvedCfg = STUDYPI_CONFIG.firebaseConfig;
+      else if (isSandboxFirebase) { try { resolvedCfg = JSON.parse(__firebase_config); } catch (e) {} }
+
+      if (resolvedCfg && resolvedCfg.apiKey) {
+        try {
+          fbApp = initializeApp(resolvedCfg);
+          auth = getAuth(fbApp);
+          db = getFirestore(fbApp);
+          firebaseConnected = true;
+        } catch (e) { firebaseConnected = false; }
+      }
+
+      if (isProductionFirebase && auth) {
+        onAuthStateChanged(auth, async (user) => {
+          if (user) {
+            currentAuthUser = user;
+            state.user.uid = user.uid;
+            state.user.email = user.email || '';
+            try {
+              const snap = await getDoc(doc(db, 'artifacts', activeAppId, 'users', user.uid, 'profile', 'main'));
+              if (snap.exists()) state.user = { ...state.user, ...snap.data() };
+              else { state.user.name = user.displayName || (user.email ? user.email.split('@')[0] : 'Student'); await saveUserProfile(); }
+            } catch (e) {}
+            enterApp();
+          } else {
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+          }
+        });
+      } else {
+        const activeEmail = await idbGet('studypi_active_email');
+        if (activeEmail) {
+          const accounts = (await idbGet('studypi_accounts')) || {};
+          const acc = accounts[activeEmail];
+          if (acc) {
+            await ensureSandboxAuth();
+            const savedProf = await idbGet(`user_profile_${activeEmail}`);
+            if (savedProf) state.user = { ...state.user, ...savedProf, email: activeEmail };
+            else state.user = { ...state.user, uid: currentAuthUser?.uid || acc.uid, email: activeEmail, name: acc.name, target: acc.target };
+            enterApp();
+          }
+        }
+      }
+    }
+
+    // ==================== THEME & NAVIGATION ====================
+    window.toggleTheme = async function() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      document.getElementById('theme-icon').className = isDark ? 'fa-solid fa-sun text-sm' : 'fa-solid fa-moon text-sm';
+      const lbl = document.getElementById('profile-theme-label');
+      if (lbl) lbl.textContent = isDark ? 'Dark Mode' : 'Light Mode';
+      await idbSet('studypi_theme', isDark ? 'dark' : 'light');
+    };
+
+    window.switchTab = function(tab) {
+      if (tab === 'admin' && !isUserAdmin()) { showToast('Admin access required', 'error'); return; }
+      state.activeTab = tab;
+      ['home', 'batches', 'tools', 'ai', 'profile', 'admin'].forEach(t => {
+        const el = document.getElementById(`view-${t}`);
+        if (el) el.classList.toggle('hidden', t !== tab);
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (navBtn) {
+          navBtn.className = t === tab
+            ? 'nav-btn flex flex-col items-center justify-center w-14 py-1.5 rounded-2xl text-indigo-500 bg-indigo-500/15 transition'
+            : 'nav-btn flex flex-col items-center justify-center w-14 py-1.5 rounded-2xl text-slate-500 dark:text-slate-400 transition';
+        }
+      });
+      if (tab === 'batches') closeBatchDetail();
+      if (tab === 'admin') renderAdminWorkspace();
+      if (tab === 'tools') renderTools();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // ==================== RENDER ALL ====================
+    function renderAll() {
+      renderHeader();
+      renderPinnedNotice();
+      renderBanners();
+      renderContinueWatching();
+      renderLiveClasses();
+      renderSubjectPills();
+      renderBatchesGrids();
+      renderAIChat();
+      renderTools();
+      renderProfile();
+      renderNotifications();
+      if (state.activeBatchId) renderBatchDetail();
+      if (state.activeTab === 'admin') renderAdminWorkspace();
+    }
+
+    function renderHeader() {
+      document.getElementById('header-brand-name').textContent = state.settings.brandName || 'Studyπ';
+      const hr = new Date().getHours();
+      const greet = hr < 12 ? 'Good Morning' : hr < 17 ? 'Good Afternoon' : 'Good Evening';
+      document.getElementById('header-greeting').textContent = `${greet}, ${(state.user.name || 'Student').split(' ')[0]}`;
+      const admin = isUserAdmin();
+      document.getElementById('header-admin-pill').classList.toggle('hidden', !admin);
+      const profAdm = document.getElementById('profile-admin-btn');
+      profAdm.classList.toggle('hidden', !admin);
+      profAdm.classList.toggle('flex', admin);
+      document.getElementById('notif-badge').classList.toggle('hidden', state.announcements.length === 0);
+    }
+
+    function renderPinnedNotice() {
+      const wrap = document.getElementById('pinned-notice-wrap');
+      const pinned = state.announcements.find(a => a.pinned) || state.announcements[0];
+      if (!pinned) { wrap.classList.add('hidden'); return; }
+      wrap.classList.remove('hidden');
+      wrap.innerHTML = `<span class="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-500 text-[10px] font-extrabold shrink-0">${esc(pinned.tag || 'NOTICE')}</span><p class="text-xs font-semibold truncate flex-1">${esc(pinned.title)}</p><i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>`;
+    }
+
+    // ==================== GLOBAL SEARCH ====================
+    window.handleGlobalSearch = function(query) {
+      const q = query.trim().toLowerCase();
+      const box = document.getElementById('global-search-results');
+      document.getElementById('global-search-clear').classList.toggle('hidden', !q);
+      if (!q) { box.classList.add('hidden'); return; }
+      const bRes = state.batches.filter(b => (b.title + b.subject).toLowerCase().includes(q));
+      const lRes = state.lectures.filter(l => (l.title + l.subject).toLowerCase().includes(q));
+      const nRes = state.notes.filter(n => (n.title + n.subject).toLowerCase().includes(q));
+      const qRes = state.quizzes.filter(z => (z.title + z.subject).toLowerCase().includes(q));
+      let html = '';
+      bRes.forEach(b => html += `<button type="button" onclick="clearGlobalSearch();openBatchDetail('${esc(b.id)}')" class="w-full text-left p-2 rounded-xl hover:bg-indigo-500/10 text-xs font-semibold flex justify-between"><span><i class="fa-solid fa-layer-group text-indigo-500 mr-2"></i>${esc(b.title)}</span><span class="text-slate-400">${esc(b.subject)}</span></button>`);
+      lRes.forEach(l => html += `<button type="button" onclick="clearGlobalSearch();openVideoPlayer('${esc(l.id)}')" class="w-full text-left p-2 rounded-xl hover:bg-indigo-500/10 text-xs font-semibold flex justify-between"><span><i class="fa-solid fa-circle-play text-pink-500 mr-2"></i>${esc(l.title)}</span><span class="text-slate-400">${esc(l.duration)}</span></button>`);
+      nRes.forEach(n => html += `<button type="button" onclick="clearGlobalSearch();openPDFModal('${esc(n.title)}','${esc(n.url)}')" class="w-full text-left p-2 rounded-xl hover:bg-indigo-500/10 text-xs font-semibold flex justify-between"><span><i class="fa-solid fa-file-pdf text-rose-500 mr-2"></i>${esc(n.title)}</span><span class="text-slate-400">PDF</span></button>`);
+      qRes.forEach(z => html += `<button type="button" onclick="clearGlobalSearch();switchTab('tools');startQuiz('${esc(z.id)}')" class="w-full text-left p-2 rounded-xl hover:bg-indigo-500/10 text-xs font-semibold flex justify-between"><span><i class="fa-solid fa-clipboard-question text-emerald-500 mr-2"></i>${esc(z.title)}</span><span class="text-slate-400">Quiz</span></button>`);
+      box.innerHTML = html || `<p class="text-xs text-center text-slate-400 py-2">No results for "${esc(query)}"</p>`;
+      box.classList.remove('hidden');
+    };
+    window.clearGlobalSearch = function() {
+      document.getElementById('global-search-input').value = '';
+      document.getElementById('global-search-results').classList.add('hidden');
+      document.getElementById('global-search-clear').classList.add('hidden');
+    };
+
+    // ==================== BANNERS ====================
+    function renderBanners() {
+      const sec = document.getElementById('banner-section');
+      if (!state.banners.length) { sec.classList.add('hidden'); return; }
+      sec.classList.remove('hidden');
+      if (state.bannerIndex >= state.banners.length) state.bannerIndex = 0;
+      const track = document.getElementById('banner-track');
+      track.innerHTML = state.banners.map(b => `
+        <div onclick="${b.targetBatchId ? `openBatchDetail('${esc(b.targetBatchId)}')` : ''}" class="w-full shrink-0 relative min-h-[155px] sm:min-h-[185px] flex items-end p-5 sm:p-7 text-white cursor-pointer bg-gradient-to-br ${esc(b.gradient || 'from-indigo-600 via-purple-600 to-pink-600')}">
+          ${b.image ? `<img src="${esc(b.image)}" class="absolute inset-0 w-full h-full object-cover" /><div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent"></div>` : ''}
+          <div class="relative z-10 max-w-lg">
+            ${b.badge ? `<span class="inline-block px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-[10px] font-extrabold uppercase mb-1.5">${esc(b.badge)}</span>` : ''}
+            <h3 class="text-lg sm:text-2xl font-extrabold leading-tight">${esc(b.title)}</h3>
+            <p class="text-xs sm:text-sm text-white/85 mt-1">${esc(b.subtitle)}</p>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('banner-dots').innerHTML = state.banners.map((_, i) => `<button type="button" onclick="goToBanner(${i})" class="h-1.5 rounded-full transition-all ${i === state.bannerIndex ? 'w-6 bg-white' : 'w-1.5 bg-white/40'}"></button>`).join('');
+      track.style.transform = `translateX(-${state.bannerIndex * 100}%)`;
+    }
+    window.nextBanner = () => { if (!state.banners.length) return; state.bannerIndex = (state.bannerIndex + 1) % state.banners.length; renderBanners(); };
+    window.prevBanner = () => { if (!state.banners.length) return; state.bannerIndex = (state.bannerIndex - 1 + state.banners.length) % state.banners.length; renderBanners(); };
+    window.goToBanner = (i) => { state.bannerIndex = i; renderBanners(); };
+    setInterval(() => { if (state.activeTab === 'home' && state.banners.length > 1) nextBanner(); }, 5500);
+
+    // ==================== CONTINUE WATCHING & LIVE STRIP ====================
+    function renderContinueWatching() {
+      const wrap = document.getElementById('continue-watching-wrap');
+      const lec = state.lectures.find(l => l.id === state.user.lastWatchedId);
+      if (!lec) { wrap.classList.add('hidden'); return; }
+      wrap.classList.remove('hidden');
+      const pos = state.user.playbackPositions?.[lec.id] || 0;
+      wrap.innerHTML = `
+        <div class="flex items-center gap-3 min-w-0 flex-1">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-play"></i></div>
+          <div class="min-w-0 flex-1">
+            <span class="text-[10px] font-bold uppercase text-indigo-500">Continue Watching • ${formatSecs(Math.floor(pos))}</span>
+            <h4 class="text-sm font-bold truncate">${esc(lec.title)}</h4>
+          </div>
+        </div>
+        <button type="button" onclick="openVideoPlayer('${esc(lec.id)}')" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold shrink-0">Resume</button>
+      `;
+    }
+
+    function getLectureThumb(l) {
+      if (l.thumbnail) return l.thumbnail;
+      const m = String(l.videoUrl || '').match(/(?:v=|youtu\.be\/|embed\/|live\/)([A-Za-z0-9_-]{11})/);
+      return m ? `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg` : '';
+    }
+
+    function renderLiveClasses() {
+      const sec = document.getElementById('live-section');
+      const lives = state.lectures.filter(l => l.type === 'Live Now' || l.type === 'Upcoming Live');
+      if (!lives.length) { sec.classList.add('hidden'); return; }
+      sec.classList.remove('hidden');
+      document.getElementById('live-classes-strip').innerHTML = lives.map(l => {
+        const th = getLectureThumb(l);
+        return `
+        <div onclick="openVideoPlayer('${esc(l.id)}')" class="glass shrink-0 w-64 rounded-2xl overflow-hidden cursor-pointer hover:scale-[1.02] transition">
+          <div class="relative aspect-video bg-slate-900">
+            ${th ? `<img src="${esc(th)}" class="w-full h-full object-cover" />` : `<div class="w-full h-full bg-gradient-to-br from-indigo-600 to-pink-600 flex items-center justify-center text-white/40 text-3xl"><i class="fa-solid fa-tower-broadcast"></i></div>`}
+            <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full ${l.type === 'Live Now' ? 'bg-rose-600' : 'bg-amber-600'} text-white text-[10px] font-extrabold flex items-center gap-1">
+              ${l.type === 'Live Now' ? '<span class="w-1.5 h-1.5 rounded-full bg-white live-dot"></span> LIVE' : esc(l.scheduledTime || 'UPCOMING')}
+            </span>
+          </div>
+          <div class="p-3">
+            <h4 class="text-xs font-bold line-clamp-2">${esc(l.title)}</h4>
+            <p class="text-[10px] text-indigo-500 font-semibold mt-1">${esc(l.subject)}</p>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    // ==================== BATCHES ====================
+    function renderSubjectPills() {
+      const html = SUBJECTS.map(s => `<button type="button" onclick="filterSubject('${s}')" class="shrink-0 px-4 py-2 rounded-full text-xs font-bold transition ${state.selectedSubject === s ? 'bg-indigo-600 text-white shadow-md' : 'glass text-slate-600 dark:text-slate-300'}">${s}</button>`).join('');
+      document.getElementById('home-subject-pills').innerHTML = html;
+      document.getElementById('batches-subject-pills').innerHTML = html;
+    }
+    window.filterSubject = (s) => { state.selectedSubject = s; renderSubjectPills(); renderBatchesGrids(); };
+
+    function renderBatchCard(b) {
+      const lecCount = state.lectures.filter(l => l.batchId === b.id).length;
+      const noteCount = state.notes.filter(n => n.batchId === b.id).length;
+      return `
+        <div onclick="openBatchDetail('${esc(b.id)}')" class="glass rounded-3xl overflow-hidden cursor-pointer hover:scale-[1.01] transition flex flex-col">
+          <div class="relative aspect-video bg-slate-900 overflow-hidden">
+            ${b.thumbnail
+              ? `<img src="${esc(b.thumbnail)}" class="w-full h-full object-cover" loading="lazy" />`
+              : `<div class="w-full h-full bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600 flex items-center justify-center text-white/30 text-4xl font-extrabold">π</div>`}
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+            <div class="absolute top-2.5 left-2.5 flex gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-full bg-black/55 backdrop-blur-md text-white text-[10px] font-extrabold">${esc(b.subject)}</span>
+              ${b.badge ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-extrabold">${esc(b.badge)}</span>` : ''}
+            </div>
+            ${b.priceLabel ? `<span class="absolute bottom-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-indigo-600/90 text-white text-[10px] font-extrabold">${esc(b.priceLabel)}</span>` : ''}
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between gap-2.5">
+            <div>
+              <h3 class="text-sm font-extrabold line-clamp-1">${esc(b.title)}</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">${esc(b.description)}</p>
+            </div>
+            <div class="pt-2 border-t border-slate-200/40 dark:border-slate-700/40 flex items-center justify-between text-[11px] font-semibold">
+              <span class="text-slate-500 dark:text-slate-400 truncate"><i class="fa-solid fa-chalkboard-user text-indigo-500 mr-1"></i>${esc(b.teacher)}</span>
+              <span class="text-indigo-500 shrink-0">${lecCount} Lec • ${noteCount} PDF</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBatchesGrids() {
+      const list = state.selectedSubject === 'All' ? state.batches : state.batches.filter(b => b.subject === state.selectedSubject);
+      const featured = list.filter(b => b.featured !== false);
+      const emptyMsg = `<div class="glass rounded-3xl p-8 text-center col-span-full space-y-2"><i class="fa-solid fa-layer-group text-3xl text-indigo-500/50"></i><p class="text-xs font-semibold text-slate-400">No batches found.</p></div>`;
+      document.getElementById('home-batches-grid').innerHTML = (featured.length ? featured : list).map(renderBatchCard).join('') || emptyMsg;
+      document.getElementById('batches-full-grid').innerHTML = list.map(renderBatchCard).join('') || emptyMsg;
+    }
+
+    window.openBatchDetail = function(batchId) {
+      state.activeBatchId = batchId;
+      state.batchDetailTab = 'recorded';
+      if (state.activeTab !== 'batches') switchTab('batches');
+      document.getElementById('batches-list-mode').classList.add('hidden');
+      document.getElementById('batch-detail-mode').classList.remove('hidden');
+      renderBatchDetail();
+    };
+    window.closeBatchDetail = function() {
+      state.activeBatchId = null;
+      document.getElementById('batch-detail-mode').classList.add('hidden');
+      document.getElementById('batches-list-mode').classList.remove('hidden');
+    };
+    window.switchBatchDetailTab = function(tab) {
+      state.batchDetailTab = tab;
+      ['recorded', 'live', 'notes'].forEach(t => {
+        document.getElementById(`bd-tab-${t}`).className = t === tab ? 'py-2.5 rounded-2xl text-xs font-bold bg-indigo-600 text-white shadow-md' : 'py-2.5 rounded-2xl text-xs font-bold glass';
+      });
+      renderBatchDetail();
+    };
+
+    function renderBatchDetail() {
+      const b = state.batches.find(x => x.id === state.activeBatchId);
+      if (!b) return;
+      document.getElementById('batch-detail-header').innerHTML = `
+        ${b.thumbnail ? `<div class="aspect-video max-h-56 w-full overflow-hidden"><img src="${esc(b.thumbnail)}" class="w-full h-full object-cover" /></div>` : ''}
+        <div class="p-5">
+          <div class="flex flex-wrap gap-1.5 mb-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-500/15 text-indigo-500">${esc(b.subject)}</span>
+            ${b.target ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold glass">${esc(b.target)}</span>` : ''}
+          </div>
+          <h2 class="text-xl font-extrabold">${esc(b.title)}</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${esc(b.description)}</p>
+          <p class="text-xs font-bold text-indigo-500 mt-2"><i class="fa-solid fa-chalkboard-user mr-1"></i>${esc(b.teacher)}</p>
+        </div>
+      `;
+      const content = document.getElementById('batch-detail-content');
+      if (state.batchDetailTab === 'notes') {
+        const notes = state.notes.filter(n => n.batchId === b.id);
+        content.innerHTML = notes.length ? notes.map(n => {
+          const saved = state.user.bookmarkedNotes.includes(n.id);
+          return `
+            <div class="glass rounded-2xl p-3.5 flex items-center justify-between gap-3">
+              <div onclick="openPDFModal('${esc(n.title)}','${esc(n.url)}')" class="flex items-center gap-3 min-w-0 cursor-pointer flex-1">
+                <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center shrink-0"><i class="fa-solid fa-file-pdf"></i></div>
+                <div class="min-w-0"><h4 class="text-xs sm:text-sm font-bold truncate">${esc(n.title)}</h4><p class="text-[11px] text-slate-400">${esc(n.chapter || n.subject)} ${n.sizeLabel ? '• ' + esc(n.sizeLabel) : ''}</p></div>
+              </div>
+              <button type="button" onclick="toggleBookmarkNote('${esc(n.id)}')" class="w-9 h-9 rounded-xl glass flex items-center justify-center ${saved ? 'text-indigo-500' : 'text-slate-400'}"><i class="${saved ? 'fa-solid' : 'fa-regular'} fa-bookmark text-xs"></i></button>
+            </div>`;
+        }).join('') : `<p class="text-xs text-center text-slate-400 py-6">No PDF notes in this batch yet.</p>`;
+      } else {
+        const isLiveTab = state.batchDetailTab === 'live';
+        const lecs = state.lectures
+          .filter(l => l.batchId === b.id && (isLiveTab ? (l.type === 'Live Now' || l.type === 'Upcoming Live') : l.type === 'Recorded'))
+          .sort((a, c) => (Number(a.sortOrder) || 0) - (Number(c.sortOrder) || 0));
+        content.innerHTML = lecs.length ? lecs.map((l, idx) => {
+          const done = state.user.completedLectures.includes(l.id);
+          const th = getLectureThumb(l);
+          return `
+            <div onclick="openVideoPlayer('${esc(l.id)}')" class="glass rounded-2xl p-3 flex items-center justify-between gap-3 cursor-pointer hover:bg-indigo-500/5 transition">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-16 aspect-video rounded-xl overflow-hidden bg-slate-900 shrink-0 relative flex items-center justify-center">
+                  ${th ? `<img src="${esc(th)}" class="w-full h-full object-cover" />` : `<i class="fa-solid ${done ? 'fa-check text-emerald-400' : 'fa-play text-indigo-400'} text-sm"></i>`}
+                </div>
+                <div class="min-w-0">
+                  <h4 class="text-xs sm:text-sm font-bold truncate">${idx + 1}. ${esc(l.title)}</h4>
+                  <p class="text-[11px] text-slate-400">${esc(l.duration || '')} ${done ? '• <span class="text-emerald-500 font-bold">Done</span>' : ''}</p>
+                </div>
+              </div>
+              <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+            </div>`;
+        }).join('') : `<p class="text-xs text-center text-slate-400 py-6">No ${isLiveTab ? 'live' : 'recorded'} lectures yet.</p>`;
+      }
+    }
+
+    // ==================== CUSTOM VIDEO PLAYER (PW / UNACADEMY GRADE) ====================
+    let ytPlayer = null, isMp4Mode = false, playerTickInt = null, playerSaveCounter = 0;
+    let controlsHideTimer = null, screenLocked = false, lastTapTime = 0, lastTapSide = '', currentLectureId = null;
+
+    function parseVideoSource(url) {
+      const s = String(url || '').trim();
+      if (s.toLowerCase().endsWith('.mp4') || s.includes('.mp4?')) return { type: 'mp4', src: s };
+      const m = s.match(/(?:v=|youtu\.be\/|embed\/|live\/)([A-Za-z0-9_-]{11})/);
+      return { type: 'yt', id: m ? m[1] : s };
+    }
+
+    window.openVideoPlayer = function(lectureId) {
+      const lec = state.lectures.find(l => l.id === lectureId);
+      if (!lec) return;
+      currentLectureId = lec.id;
+      state.user.lastWatchedId = lec.id;
+      saveUserProfile();
+      renderContinueWatching();
+
+      document.getElementById('player-title').textContent = lec.title;
+      document.getElementById('player-meta').textContent = `${lec.subject || ''} ${lec.duration ? '• ' + lec.duration : ''}`;
+      document.getElementById('player-live-pill').classList.toggle('hidden', lec.type !== 'Live Now');
+      document.getElementById('player-live-pill').classList.toggle('flex', lec.type === 'Live Now');
+      screenLocked = false;
+      document.getElementById('player-unlock-pill').classList.add('hidden');
+      document.getElementById('player-speed-select').value = '1';
+      document.getElementById('player-quality-select').value = 'default';
+
+      document.getElementById('video-modal').classList.remove('hidden');
+      switchPlayerTab('overview');
+      updatePlayerActionButtons();
+      renderPersonalNotes();
+      subscribeLectureChat(lec.id);
+
+      const srcObj = parseVideoSource(lec.videoUrl);
+      const startAt = state.user.playbackPositions?.[lec.id] || 0;
+      const ytWrap = document.getElementById('yt-player-container');
+      const mp4El = document.getElementById('mp4-player');
+
+      destroyPlayerInstance();
+
+      if (srcObj.type === 'mp4') {
+        isMp4Mode = true;
+        ytWrap.classList.add('hidden');
+        mp4El.classList.remove('hidden');
+        mp4El.src = srcObj.src;
+        mp4El.currentTime = startAt;
+        mp4El.play().catch(() => {});
+        startPlayerTicker();
+      } else {
+        isMp4Mode = false;
+        mp4El.classList.add('hidden');
+        ytWrap.classList.remove('hidden');
+        ytWrap.innerHTML = '<div id="yt-iframe-target" class="w-full h-full"></div>';
+        const createYT = () => {
+          if (window.YT && window.YT.Player) {
+            ytPlayer = new window.YT.Player('yt-iframe-target', {
+              videoId: srcObj.id,
+              playerVars: { controls: 0, modestbranding: 1, rel: 0, iv_load_policy: 3, playsinline: 1, start: Math.floor(startAt), autoplay: 1, disablekb: 1 },
+              events: {
+                onReady: () => { startPlayerTicker(); showPlayerControls(); },
+                onStateChange: (ev) => {
+                  const playing = ev.data === window.YT.PlayerState.PLAYING;
+                  document.getElementById('player-play-btn').innerHTML = playing ? '<i class="fa-solid fa-pause"></i>' : '<i class="fa-solid fa-play"></i>';
+                }
+              }
+            });
+          } else setTimeout(createYT, 250);
+        };
+        createYT();
+      }
+      showPlayerControls();
+    };
+
+    function destroyPlayerInstance() {
+      clearInterval(playerTickInt);
+      clearTimeout(controlsHideTimer);
+      if (ytPlayer) { try { ytPlayer.destroy(); } catch (e) {} ytPlayer = null; }
+      const mp4El = document.getElementById('mp4-player');
+      mp4El.pause(); mp4El.src = '';
+    }
+
+    window.closeVideoPlayer = function() {
+      saveCurrentPlaybackPosition();
+      destroyPlayerInstance();
+      if (unsubChat) { try { unsubChat(); } catch (e) {} unsubChat = null; }
+      document.getElementById('video-modal').classList.add('hidden');
+      currentLectureId = null;
+    };
+
+    function getCurrentTime() { return isMp4Mode ? (document.getElementById('mp4-player').currentTime || 0) : (ytPlayer?.getCurrentTime ? ytPlayer.getCurrentTime() : 0); }
+    function getDuration() { return isMp4Mode ? (document.getElementById('mp4-player').duration || 0) : (ytPlayer?.getDuration ? ytPlayer.getDuration() : 0); }
+    function seekTo(sec) {
+      const dur = getDuration();
+      const target = Math.max(0, Math.min(dur || sec, sec));
+      if (isMp4Mode) document.getElementById('mp4-player').currentTime = target;
+      else if (ytPlayer?.seekTo) ytPlayer.seekTo(target, true);
+    }
+    function saveCurrentPlaybackPosition() {
+      if (!currentLectureId) return;
+      const t = Math.floor(getCurrentTime());
+      if (t > 2) { state.user.playbackPositions[currentLectureId] = t; saveUserProfile(); }
+    }
+    function startPlayerTicker() {
+      clearInterval(playerTickInt);
+      playerSaveCounter = 0;
+      playerTickInt = setInterval(() => {
+        const cur = getCurrentTime(), dur = getDuration();
+        if (dur > 0) {
+          document.getElementById('player-seek-bar').value = (cur / dur) * 100;
+          document.getElementById('player-time-label').textContent = `${formatSecs(Math.floor(cur))} / ${formatSecs(Math.floor(dur))}`;
+        }
+        if (++playerSaveCounter % 5 === 0) saveCurrentPlaybackPosition();
+      }, 1000);
+    }
+    function showPlayerControls() {
+      if (screenLocked) return;
+      const ov = document.getElementById('player-controls-overlay');
+      ov.style.opacity = '1';
+      clearTimeout(controlsHideTimer);
+      controlsHideTimer = setTimeout(() => { ov.style.opacity = '0'; }, 3500);
+    }
+    window.handlePlayerTap = function(side) {
+      if (screenLocked) return;
+      const now = Date.now();
+      if (now - lastTapTime < 300 && lastTapSide === side && (side === 'left' || side === 'right')) {
+        seekPlayerBy(side === 'left' ? -10 : 10);
+        const rip = document.getElementById(side === 'left' ? 'seek-left-ripple' : 'seek-right-ripple');
+        rip.classList.remove('hidden', 'seek-ripple'); void rip.offsetWidth; rip.classList.add('seek-ripple');
+        setTimeout(() => rip.classList.add('hidden'), 560);
+        lastTapTime = 0;
+      } else {
+        lastTapTime = now; lastTapSide = side;
+        const ov = document.getElementById('player-controls-overlay');
+        if (ov.style.opacity === '0') showPlayerControls(); else ov.style.opacity = '0';
+      }
+    };
+    window.togglePlayPause = function() {
+      showPlayerControls();
+      if (isMp4Mode) {
+        const v = document.getElementById('mp4-player');
+        if (v.paused) { v.play(); document.getElementById('player-play-btn').innerHTML = '<i class="fa-solid fa-pause"></i>'; }
+        else { v.pause(); document.getElementById('player-play-btn').innerHTML = '<i class="fa-solid fa-play"></i>'; }
+      } else if (ytPlayer?.getPlayerState) {
+        if (ytPlayer.getPlayerState() === window.YT.PlayerState.PLAYING) ytPlayer.pauseVideo(); else ytPlayer.playVideo();
+      }
+    };
+    window.seekPlayerBy = (d) => { seekTo(getCurrentTime() + d); showPlayerControls(); };
+    window.handleSeekInput = (p) => { const dur = getDuration(); if (dur > 0) seekTo((p / 100) * dur); showPlayerControls(); };
+    window.changePlaybackSpeed = (r) => { const v = parseFloat(r); if (isMp4Mode) document.getElementById('mp4-player').playbackRate = v; else ytPlayer?.setPlaybackRate?.(v); showToast(`Speed: ${v}x`, 'info'); };
+    window.changePlaybackQuality = (q) => { if (!isMp4Mode) ytPlayer?.setPlaybackQuality?.(q); showToast(`Quality: ${q === 'default' ? 'Auto' : q}`, 'info'); };
+    window.toggleScreenLock = () => { screenLocked = !screenLocked; document.getElementById('player-unlock-pill').classList.toggle('hidden', !screenLocked); document.getElementById('player-controls-overlay').style.opacity = screenLocked ? '0' : '1'; if (!screenLocked) showPlayerControls(); };
+    window.togglePlayerFullscreen = async () => {
+      const stage = document.getElementById('player-stage');
+      try {
+        if (!document.fullscreenElement) { await stage.requestFullscreen(); try { await screen.orientation?.lock?.('landscape'); } catch (e) {} }
+        else { await document.exitFullscreen(); try { screen.orientation?.unlock?.(); } catch (e) {} }
+      } catch (e) {}
+    };
+    window.switchPlayerTab = (tab) => {
+      ['overview', 'notes', 'chat'].forEach(t => {
+        document.getElementById(`ppanel-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`ptab-${t}`).className = t === tab ? 'py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white' : 'py-2 rounded-xl text-xs font-bold glass';
+      });
+    };
+    function updatePlayerActionButtons() {
+      const bm = state.user.bookmarkedLectures.includes(currentLectureId);
+      const done = state.user.completedLectures.includes(currentLectureId);
+      document.getElementById('player-bookmark-btn').innerHTML = `<i class="${bm ? 'fa-solid text-indigo-500' : 'fa-regular'} fa-bookmark"></i> ${bm ? 'Bookmarked' : 'Bookmark'}`;
+      document.getElementById('player-complete-btn').innerHTML = `<i class="${done ? 'fa-solid text-emerald-500' : 'fa-regular'} fa-circle-check"></i> ${done ? 'Completed' : 'Mark Completed (+50 XP)'}`;
+    }
+    window.toggleCurrentLectureBookmark = () => { const i = state.user.bookmarkedLectures.indexOf(currentLectureId); if (i > -1) state.user.bookmarkedLectures.splice(i, 1); else state.user.bookmarkedLectures.push(currentLectureId); updatePlayerActionButtons(); saveUserProfile(); renderTools(); };
+    window.toggleCurrentLectureComplete = () => { const i = state.user.completedLectures.indexOf(currentLectureId); if (i > -1) state.user.completedLectures.splice(i, 1); else { state.user.completedLectures.push(currentLectureId); state.user.xp += 50; showToast('+50 XP Earned!'); } updatePlayerActionButtons(); saveUserProfile(); renderProfile(); };
+    window.openCurrentLecturePDF = () => { const l = state.lectures.find(x => x.id === currentLectureId); if (l?.pdfUrl) openPDFModal(`${l.title} — Notes`, l.pdfUrl); else showToast('No PDF attached to this lecture', 'info'); };
+    window.playAdjacentLecture = (dir) => { const cur = state.lectures.find(l => l.id === currentLectureId); if (!cur) return; const list = state.lectures.filter(l => l.batchId === cur.batchId); const next = list[list.findIndex(l => l.id === cur.id) + dir]; if (next) openVideoPlayer(next.id); else showToast('No more lectures in this direction', 'info'); };
+
+    window.addPersonalNote = (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('personal-note-input'); const text = inp.value.trim();
+      if (!text || !currentLectureId) return;
+      const sec = Math.floor(getCurrentTime());
+      if (!state.user.personalNotes[currentLectureId]) state.user.personalNotes[currentLectureId] = [];
+      state.user.personalNotes[currentLectureId].unshift({ sec, time: formatSecs(sec), text });
+      inp.value = ''; renderPersonalNotes(); saveUserProfile(); showToast('Timestamp saved');
+    };
+    window.jumpToNoteTimestamp = (sec) => { seekTo(sec); showToast(`Jumped to ${formatSecs(sec)}`, 'info'); };
+    function renderPersonalNotes() {
+      const list = state.user.personalNotes[currentLectureId] || [];
+      document.getElementById('personal-notes-list').innerHTML = list.length ? list.map(n => `<div class="glass rounded-xl px-3 py-2 text-xs flex items-start gap-2"><button type="button" onclick="jumpToNoteTimestamp(${Number(n.sec) || 0})" class="px-2 py-0.5 rounded-lg bg-indigo-500/15 text-indigo-500 font-bold text-[10px] shrink-0">${esc(n.time)}</button><span class="flex-1">${esc(n.text)}</span></div>`).join('') : `<p class="text-[11px] text-slate-400 text-center py-2">No timestamp notes yet.</p>`;
+    }
+
+    function subscribeLectureChat(lectureId) {
+      if (unsubChat) { try { unsubChat(); } catch (e) {} unsubChat = null; }
+      const box = document.getElementById('live-chat-messages');
+      box.innerHTML = `<p class="text-[11px] text-slate-400 text-center">Welcome to Live Chat</p>`;
+      if (firebaseConnected && db && currentAuthUser) {
+        unsubChat = onSnapshot(collection(db, 'artifacts', activeAppId, 'public', 'data', `chat_${lectureId}`), (snap) => {
+          const msgs = snap.docs.map(d => d.data()).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+          box.innerHTML = msgs.length ? msgs.map(m => `<div><span class="font-bold ${m.isAdmin ? 'text-pink-500' : 'text-indigo-400'}">${esc(m.sender)}${m.isAdmin ? ' [ADMIN]' : ''}:</span> ${esc(m.text)}</div>`).join('') : `<p class="text-[11px] text-slate-400 text-center">Say hello!</p>`;
+          box.scrollTop = box.scrollHeight;
+        }, () => {});
+      }
+    }
+    window.sendLiveChatMessage = async (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('live-chat-input'); const text = inp.value.trim();
+      if (!text || !currentLectureId) return;
+      inp.value = '';
+      const msg = { sender: state.user.name || 'Student', isAdmin: isUserAdmin(), text, ts: Date.now() };
+      if (firebaseConnected && db && currentAuthUser) await setDoc(doc(db, 'artifacts', activeAppId, 'public', 'data', `chat_${currentLectureId}`, 'm' + Date.now()), msg);
+      else { const box = document.getElementById('live-chat-messages'); box.innerHTML += `<div><span class="font-bold ${msg.isAdmin ? 'text-pink-500' : 'text-indigo-400'}">${esc(msg.sender)}${msg.isAdmin ? ' [ADMIN]' : ''}:</span> ${esc(msg.text)}</div>`; box.scrollTop = box.scrollHeight; }
+    };
+
+    // ==================== PDF VIEWER ====================
+    window.openPDFModal = (title, url) => {
+      document.getElementById('pdf-modal-title').textContent = title;
+      document.getElementById('pdf-external-link').href = url;
+      document.getElementById('pdf-iframe').src = url.includes('drive.google.com') ? url.replace('/view', '/preview') : `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(url)}`;
+      document.getElementById('pdf-modal').classList.remove('hidden');
+    };
+    window.closePDFModal = () => { document.getElementById('pdf-iframe').src = ''; document.getElementById('pdf-modal').classList.add('hidden'); };
+    window.toggleBookmarkNote = (id) => { const i = state.user.bookmarkedNotes.indexOf(id); if (i > -1) state.user.bookmarkedNotes.splice(i, 1); else state.user.bookmarkedNotes.push(id); saveUserProfile(); renderBatchDetail(); renderTools(); };
+
+    // ==================== STUDYπ AI TUTOR ====================
+    async function callGeminiAPI(promptText, sys = "You are Studyπ AI, a helpful Indian Class 12 & Board tutor. Reply clearly in Hindi, Hinglish, or English matching the student's language.") {
+      const proxy = (state.settings.aiProxyUrl || STUDYPI_CONFIG.aiProxyUrl || '').trim();
+      const key = (state.settings.geminiApiKey || STUDYPI_CONFIG.geminiApiKey || '').trim();
+      const apiUrl = proxy || `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${key}`;
+      const payload = { contents: [{ parts: [{ text: promptText }] }], systemInstruction: { parts: [{ text: sys }] } };
+      const delays = [1000, 2000, 4000];
+      for (let i = 0; i <= delays.length; i++) {
+        try {
+          const res = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+          if (!res.ok) throw new Error('API');
+          const data = await res.json();
+          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || data?.text;
+          if (txt) return txt;
+        } catch (e) { if (i < delays.length) await new Promise(r => setTimeout(r, delays[i])); }
+      }
+      return "Studyπ AI could not connect. On public GitHub Pages, add your Gemini API Key or Cloudflare Proxy URL in Admin Studio → Settings.";
+    }
+    function formatAIText(t) { return esc(t).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>'); }
+    function renderAIChat() {
+      const box = document.getElementById('ai-chat-messages');
+      box.innerHTML = state.aiMessages.map(m => `<div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}"><div class="max-w-[85%] rounded-2xl px-4 py-2.5 text-xs sm:text-sm leading-relaxed ${m.role === 'user' ? 'bg-indigo-600 text-white rounded-br-sm' : 'glass rounded-bl-sm'}">${formatAIText(m.text)}</div></div>`).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+    async function handleAIChatSubmit(e) { e.preventDefault(); const inp = document.getElementById('ai-chat-input'); const t = inp.value.trim(); if (!t) return; inp.value = ''; await sendQuickAIPrompt(t); }
+    window.sendQuickAIPrompt = async (t) => { state.aiMessages.push({ role: 'user', text: t }, { role: 'ai', text: 'Thinking...' }); renderAIChat(); const reply = await callGeminiAPI(t); state.aiMessages[state.aiMessages.length - 1] = { role: 'ai', text: reply }; renderAIChat(); };
+    window.clearAIChat = () => { state.aiMessages = [{ role: 'ai', text: 'Chat cleared! Ask any Class 12 doubt.' }]; renderAIChat(); };
+
+    // ==================== TOOLS: QUIZZES, POMODORO, VAULT ====================
+    window.switchToolSubTab = (sub) => {
+      state.activeToolSubTab = sub;
+      ['tests', 'pomodoro', 'vault'].forEach(t => {
+        document.getElementById(`tool-panel-${t}`).classList.toggle('hidden', t !== sub);
+        document.getElementById(`tool-tab-${t}`).className = t === sub ? 'py-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm' : 'py-2.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300';
+      });
+      renderTools();
+    };
+
+    function renderTools() {
+      document.getElementById('quiz-list-view').innerHTML = state.quizzes.length ? state.quizzes.map(qz => `
+        <div class="glass rounded-3xl p-4 flex flex-col justify-between gap-3">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-500/15 text-indigo-500">${esc(qz.subject)}</span>
+            <h3 class="text-sm font-extrabold mt-2">${esc(qz.title)}</h3>
+            <p class="text-[11px] text-slate-400 mt-1">${(qz.questions || []).length} MCQs • ${qz.timeLimit || 10}m • +${qz.xpReward || 50} XP</p>
+          </div>
+          <button type="button" onclick="startQuiz('${esc(qz.id)}')" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Start Test</button>
+        </div>
+      `).join('') : `<p class="text-xs text-slate-400 col-span-full text-center py-8">No practice tests yet.</p>`;
+
+      document.getElementById('pomo-logged-mins').textContent = state.user.studyMinutes || 0;
+      renderFlashcard();
+
+      const bmL = state.lectures.filter(l => state.user.bookmarkedLectures.includes(l.id));
+      document.getElementById('vault-lectures-list').innerHTML = bmL.length ? bmL.map(l => `<div onclick="openVideoPlayer('${esc(l.id)}')" class="glass-strong rounded-xl p-3 flex justify-between items-center cursor-pointer"><span class="text-xs font-bold truncate">${esc(l.title)}</span><i class="fa-solid fa-play text-indigo-500 text-xs"></i></div>`).join('') : `<p class="text-xs text-slate-400">No bookmarked lectures.</p>`;
+
+      const bmN = state.notes.filter(n => state.user.bookmarkedNotes.includes(n.id));
+      document.getElementById('vault-notes-list').innerHTML = bmN.length ? bmN.map(n => `<div onclick="openPDFModal('${esc(n.title)}','${esc(n.url)}')" class="glass-strong rounded-xl p-3 flex justify-between items-center cursor-pointer"><span class="text-xs font-bold truncate">${esc(n.title)}</span><i class="fa-solid fa-file-pdf text-rose-500 text-xs"></i></div>`).join('') : `<p class="text-xs text-slate-400">No saved PDF notes.</p>`;
+    }
+
+    let activeQuiz = null, quizIdx = 0, quizAnswers = [], quizTimerInt = null, quizSecsLeft = 0;
+    function formatSecs(s) { const m = Math.floor(s / 60); return `${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
+
+    window.startQuiz = (id) => {
+      activeQuiz = state.quizzes.find(q => q.id === id);
+      if (!activeQuiz || !(activeQuiz.questions || []).length) { showToast('No questions in this quiz', 'info'); return; }
+      quizIdx = 0; quizAnswers = new Array(activeQuiz.questions.length).fill(null);
+      quizSecsLeft = (Number(activeQuiz.timeLimit) || 10) * 60;
+      document.getElementById('quiz-list-view').classList.add('hidden');
+      document.getElementById('quiz-runner-view').classList.remove('hidden');
+      clearInterval(quizTimerInt);
+      quizTimerInt = setInterval(() => { quizSecsLeft--; const t = document.getElementById('quiz-timer-txt'); if (t) t.textContent = formatSecs(quizSecsLeft); if (quizSecsLeft <= 0) submitQuiz(); }, 1000);
+      renderQuizQuestion();
+    };
+    function renderQuizQuestion() {
+      const q = activeQuiz.questions[quizIdx];
+      document.getElementById('quiz-runner-view').innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-indigo-500">Q ${quizIdx + 1} / ${activeQuiz.questions.length}</span>
+          <span id="quiz-timer-txt" class="px-3 py-1 rounded-full bg-rose-500/15 text-rose-500 text-xs font-extrabold tabular-nums">${formatSecs(quizSecsLeft)}</span>
+        </div>
+        <div class="flex gap-1.5 flex-wrap">${activeQuiz.questions.map((_, i) => `<button type="button" onclick="quizIdx=${i};renderQuizQuestion()" class="w-7 h-7 rounded-lg text-[11px] font-bold ${i === quizIdx ? 'bg-indigo-600 text-white' : quizAnswers[i] !== null ? 'bg-emerald-500/20 text-emerald-500' : 'glass'}">${i + 1}</button>`).join('')}</div>
+        <h3 class="text-sm sm:text-base font-bold pt-1">${esc(q.q)}</h3>
+        <div class="space-y-2">
+          ${q.options.map((opt, i) => `<button type="button" onclick="selectQuizOption(${i})" class="w-full text-left p-3 rounded-2xl text-xs sm:text-sm font-semibold border ${quizAnswers[quizIdx] === i ? 'bg-indigo-600 text-white border-indigo-500' : 'glass border-transparent'}">${String.fromCharCode(65 + i)}. ${esc(opt)}</button>`).join('')}
+        </div>
+        <div class="flex justify-between pt-2">
+          <button type="button" onclick="exitQuiz()" class="glass px-4 py-2 rounded-xl text-xs font-bold">Exit</button>
+          ${quizIdx < activeQuiz.questions.length - 1 ? `<button type="button" onclick="nextQuizQ()" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Next →</button>` : `<button type="button" onclick="submitQuiz()" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Submit</button>`}
+        </div>
+      `;
+    }
+    window.selectQuizOption = (i) => { quizAnswers[quizIdx] = i; renderQuizQuestion(); };
+    window.nextQuizQ = () => { quizIdx++; renderQuizQuestion(); };
+    window.exitQuiz = () => { clearInterval(quizTimerInt); document.getElementById('quiz-runner-view').classList.add('hidden'); document.getElementById('quiz-list-view').classList.remove('hidden'); };
+    window.submitQuiz = () => {
+      clearInterval(quizTimerInt);
+      let correct = 0;
+      activeQuiz.questions.forEach((q, i) => { if (quizAnswers[i] === Number(q.ans)) correct++; });
+      const acc = Math.round((correct / activeQuiz.questions.length) * 100);
+      const xp = Math.round(((Number(activeQuiz.xpReward) || 50) * acc) / 100);
+      state.user.xp += xp; saveUserProfile(); renderProfile();
+      document.getElementById('quiz-runner-view').innerHTML = `
+        <div class="text-center pb-3 border-b border-white/10"><div class="text-3xl font-extrabold text-indigo-500">${correct}/${activeQuiz.questions.length}</div><p class="text-xs font-bold">Accuracy: ${acc}% • +${xp} XP 🎉</p></div>
+        <div class="space-y-2.5 max-h-64 overflow-y-auto">${activeQuiz.questions.map((q, i) => `<div class="glass rounded-2xl p-3 text-xs"><p class="font-bold">${i + 1}. ${esc(q.q)}</p><p class="${quizAnswers[i] === Number(q.ans) ? 'text-emerald-500' : 'text-rose-500'} font-semibold">Correct: ${esc(q.options[q.ans])}</p><p class="text-[11px] text-slate-400">${esc(q.exp || '')}</p></div>`).join('')}</div>
+        <button type="button" onclick="exitQuiz()" class="w-full py-3 rounded-xl bg-indigo-600 text-white text-xs font-bold">Back to Tests</button>
+      `;
+    };
+
+    let pomoTotal = 25 * 60, pomoLeft = 25 * 60, pomoRunning = false, pomoInt = null;
+    window.setPomodoroPreset = (m) => { clearInterval(pomoInt); pomoRunning = false; pomoTotal = m * 60; pomoLeft = pomoTotal; updatePomodoroUI(); };
+    window.togglePomodoro = () => {
+      if (pomoRunning) { clearInterval(pomoInt); pomoRunning = false; }
+      else {
+        pomoRunning = true;
+        pomoInt = setInterval(() => {
+          pomoLeft--;
+          if (pomoLeft <= 0) {
+            clearInterval(pomoInt); pomoRunning = false;
+            const mins = Math.max(1, Math.round(pomoTotal / 60));
+            state.user.studyMinutes += mins; state.user.xp += 30;
+            saveUserProfile(); renderProfile();
+            document.getElementById('pomo-logged-mins').textContent = state.user.studyMinutes;
+            showToast(`Focus complete! +${mins}m & +30 XP`);
+            pomoLeft = pomoTotal;
+          }
+          updatePomodoroUI();
+        }, 1000);
+      }
+      updatePomodoroUI();
+    };
+    window.resetPomodoro = () => { clearInterval(pomoInt); pomoRunning = false; pomoLeft = pomoTotal; updatePomodoroUI(); };
+    function updatePomodoroUI() {
+      document.getElementById('pomo-time-display').textContent = formatSecs(pomoLeft);
+      document.getElementById('pomo-ring').style.strokeDashoffset = 326.72 * (1 - pomoLeft / pomoTotal);
+      document.getElementById('pomo-start-btn').innerHTML = pomoRunning ? '<i class="fa-solid fa-pause mr-1.5"></i> Pause' : '<i class="fa-solid fa-play mr-1.5"></i> Start';
+    }
+
+    function renderFlashcard() {
+      const cards = state.user.flashcards || [];
+      if (!cards.length) {
+        document.getElementById('fc-subject').textContent = 'Empty';
+        document.getElementById('fc-front').textContent = 'Add a flashcard or use AI Generate!';
+        document.getElementById('fc-back').textContent = 'Your revision cards will appear here.';
+        document.getElementById('fc-counter').textContent = '0 / 0';
+        return;
+      }
+      if (state.flashcardIndex >= cards.length) state.flashcardIndex = 0;
+      const c = cards[state.flashcardIndex];
+      document.getElementById('flashcard-inner').classList.remove('flipped');
+      document.getElementById('fc-subject').textContent = c.subject;
+      document.getElementById('fc-front').textContent = c.front;
+      document.getElementById('fc-back').textContent = c.back;
+      document.getElementById('fc-counter').textContent = `${state.flashcardIndex + 1} / ${cards.length}`;
+    }
+    window.flipCurrentFlashcard = () => document.getElementById('flashcard-inner').classList.toggle('flipped');
+    window.nextFlashcard = () => { if (!state.user.flashcards.length) return; state.flashcardIndex = (state.flashcardIndex + 1) % state.user.flashcards.length; renderFlashcard(); };
+    window.prevFlashcard = () => { if (!state.user.flashcards.length) return; state.flashcardIndex = (state.flashcardIndex - 1 + state.user.flashcards.length) % state.user.flashcards.length; renderFlashcard(); };
+    window.openFlashcardModal = (idx = null) => {
+      state.editingFcIdx = idx;
+      const c = idx !== null ? state.user.flashcards[idx] : null;
+      document.getElementById('fc-modal-title').textContent = c ? 'Edit Flashcard' : 'Add Flashcard';
+      document.getElementById('fc-in-subject').value = c ? c.subject : '';
+      document.getElementById('fc-in-front').value = c ? c.front : '';
+      document.getElementById('fc-in-back').value = c ? c.back : '';
+      document.getElementById('fc-modal').classList.remove('hidden');
+    };
+    window.closeFlashcardModal = () => document.getElementById('fc-modal').classList.add('hidden');
+    window.editCurrentFlashcard = () => { if (state.user.flashcards.length) openFlashcardModal(state.flashcardIndex); };
+    window.deleteCurrentFlashcard = async () => {
+      if (!state.user.flashcards.length) return;
+      if (await askConfirm('Delete Flashcard', 'Remove this flashcard?')) {
+        state.user.flashcards.splice(state.flashcardIndex, 1); saveUserProfile(); renderFlashcard(); showToast('Flashcard deleted', 'info');
+      }
+    };
+    window.saveManualFlashcard = (e) => {
+      e.preventDefault();
+      const s = document.getElementById('fc-in-subject').value.trim(), f = document.getElementById('fc-in-front').value.trim(), b = document.getElementById('fc-in-back').value.trim();
+      if (!s || !f || !b) { showToast('Fill all fields', 'error'); return; }
+      if (state.editingFcIdx !== null) state.user.flashcards[state.editingFcIdx] = { subject: s, front: f, back: b };
+      else { state.user.flashcards.unshift({ subject: s, front: f, back: b }); state.flashcardIndex = 0; }
+      saveUserProfile(); renderFlashcard(); closeFlashcardModal(); showToast('Flashcard saved');
+    };
+    window.openAIFlashcardModal = () => document.getElementById('ai-fc-modal').classList.remove('hidden');
+    window.closeAIFlashcardModal = () => document.getElementById('ai-fc-modal').classList.add('hidden');
+    window.generateAIFlashcards = async (e) => {
+      e.preventDefault();
+      const topic = document.getElementById('ai-fc-topic').value.trim();
+      if (!topic) { showToast('Enter a topic', 'error'); return; }
+      const btn = document.getElementById('ai-fc-btn'); btn.disabled = true; btn.textContent = 'Generating...';
+      const reply = await callGeminiAPI(`Generate 3 Class 12 flashcards for "${topic}". Return ONLY JSON array [{"subject":"${topic}","front":"Q","back":"A"}].`, 'Output strictly valid JSON array only.');
+      try {
+        const cards = JSON.parse(reply.replace(/```json|```/g, '').trim());
+        if (Array.isArray(cards)) { state.user.flashcards = [...cards, ...state.user.flashcards]; state.flashcardIndex = 0; saveUserProfile(); renderFlashcard(); showToast(`Added ${cards.length} AI Flashcards!`); }
+      } catch (err) { showToast('Could not parse AI cards', 'error'); }
+      btn.disabled = false; btn.textContent = 'Generate 3 Flashcards'; closeAIFlashcardModal();
+    };
+
+    // ==================== PROFILE & NOTICES ====================
+    function renderProfile() {
+      const wrap = document.getElementById('profile-avatar-wrap');
+      const init = (state.user.name || 'ST').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      wrap.innerHTML = state.user.avatar ? `<img src="${esc(state.user.avatar)}" class="w-full h-full object-cover" />` : esc(init);
+      document.getElementById('profile-name-display').textContent = state.user.name;
+      document.getElementById('profile-target-display').textContent = state.user.target;
+      document.getElementById('profile-email-display').textContent = state.user.email;
+      document.getElementById('stat-streak').textContent = `${state.user.streak || 1} 🔥`;
+      document.getElementById('stat-xp').textContent = state.user.xp || 0;
+      document.getElementById('stat-completed').textContent = (state.user.completedLectures || []).length;
+      document.getElementById('stat-minutes').textContent = `${state.user.studyMinutes || 0}m`;
+    }
+    window.openEditProfileModal = () => {
+      document.getElementById('edit-name-input').value = state.user.name;
+      document.getElementById('edit-target-input').value = state.user.target;
+      document.getElementById('edit-avatar-input').value = state.user.avatar || '';
+      const prev = document.getElementById('edit-avatar-prev');
+      if (state.user.avatar) { prev.src = state.user.avatar; prev.classList.remove('hidden'); } else prev.classList.add('hidden');
+      document.getElementById('edit-profile-modal').classList.remove('hidden');
+    };
+    window.closeEditProfileModal = () => document.getElementById('edit-profile-modal').classList.add('hidden');
+    window.saveProfileEdit = (e) => {
+      e.preventDefault();
+      const nm = document.getElementById('edit-name-input').value.trim();
+      if (!nm) { showToast('Name cannot be empty', 'error'); return; }
+      state.user.name = nm;
+      state.user.target = document.getElementById('edit-target-input').value;
+      state.user.avatar = document.getElementById('edit-avatar-input').value;
+      saveUserProfile(); renderHeader(); renderProfile(); closeEditProfileModal(); showToast('Profile updated');
+    };
+
+    function renderNotifications() {
+      document.getElementById('notif-list').innerHTML = state.announcements.length ? state.announcements.map(a => `
+        <div class="glass rounded-2xl p-3.5 space-y-1">
+          <div class="flex items-center justify-between"><span class="text-[10px] font-extrabold text-indigo-500">${esc(a.tag || 'NOTICE')}</span><span class="text-[10px] text-slate-400">${esc(a.date || '')}</span></div>
+          <h4 class="text-xs font-bold">${esc(a.title)}</h4>
+          <p class="text-xs text-slate-500 dark:text-slate-400">${esc(a.body)}</p>
+        </div>
+      `).join('') : `<p class="text-xs text-center text-slate-400 py-8">No notices yet.</p>`;
+    }
+    window.openNotificationsDrawer = () => { document.getElementById('notif-badge').classList.add('hidden'); document.getElementById('notif-modal').classList.remove('hidden'); };
+    window.closeNotificationsDrawer = () => document.getElementById('notif-modal').classList.add('hidden');
+
+    // ==================== FULL-CRUD ADMIN STUDIO ====================
+    window.switchAdminTab = (tab) => {
+      state.activeAdminTab = tab; state.editingId = null; state.quizBuilderQuestions = []; state.editingQuizQIdx = null;
+      document.querySelectorAll('.adm-tab').forEach(b => { b.className = b.id === `adm-tab-${tab}` ? 'adm-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white' : 'adm-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold glass'; });
+      renderAdminWorkspace();
+    };
+    window.adminCancelEdit = () => { state.editingId = null; state.quizBuilderQuestions = []; state.editingQuizQIdx = null; renderAdminWorkspace(); };
+    window.adminStartEdit = (col, id) => {
+      state.editingId = id;
+      if (col === 'quizzes') { const qz = state.quizzes.find(x => x.id === id); state.quizBuilderQuestions = qz ? JSON.parse(JSON.stringify(qz.questions || [])) : []; state.editingQuizQIdx = null; }
+      renderAdminWorkspace(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    window.adminDelete = async (col, id, label) => {
+      if (await askConfirm(`Delete ${label}`, 'This action cannot be undone.')) {
+        state[col] = state[col].filter(x => x.id !== id); await removePublicDoc(col, id);
+        if (state.editingId === id) state.editingId = null;
+        renderAll(); showToast(`${label} deleted`, 'info');
+      }
+    };
+
+    function renderAdminWorkspace() {
+      document.getElementById('admin-sync-status').innerHTML = isProductionFirebase
+        ? '<span class="text-emerald-500 font-bold">● Production Firebase Live Sync Connected</span>'
+        : '<span class="text-indigo-400 font-bold">● Preview / Local Mode Active (Paste Firebase Config for Multi-Device Cloud Sync)</span>';
+      document.getElementById('adm-count-batches').textContent = `${state.batches.length} Batches`;
+      document.getElementById('adm-count-lectures').textContent = `${state.lectures.length} Lectures`;
+      document.getElementById('adm-count-quizzes').textContent = `${state.quizzes.length} Quizzes`;
+
+      const ws = document.getElementById('admin-workspace');
+      const tab = state.activeAdminTab;
+
+      if (tab === 'batches') {
+        const ed = state.editingId ? state.batches.find(b => b.id === state.editingId) : null;
+        ws.innerHTML = `
+          <form onsubmit="adminSaveBatch(event)" novalidate class="glass-strong rounded-3xl p-4 space-y-3">
+            <div class="flex items-center justify-between"><h3 class="text-sm font-extrabold">${ed ? 'Edit Batch' : 'Create New Batch'}</h3>${ed ? `<button type="button" onclick="adminCancelEdit()" class="text-xs text-rose-500 font-bold">Cancel Edit</button>` : ''}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="ab-title" value="${esc(ed?.title || '')}" placeholder="Batch Title *" class="glass-input px-3.5 py-2.5 rounded-xl text-xs" />
+              <select id="ab-subject" class="glass-input px-3.5 py-2.5 rounded-xl text-xs">${SUBJECTS.slice(1).map(s => `<option ${ed?.subject === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+              <input id="ab-target" value="${esc(ed?.target || '')}" placeholder="Class / Target (e.g. Class 12 UP Board)" class="glass-input px-3.5 py-2.5 rounded-xl text-xs" />
+              <input id="ab-teacher" value="${esc(ed?.teacher || '')}" placeholder="Teacher Name *" class="glass-input px-3.5 py-2.5 rounded-xl text-xs" />
+              <input id="ab-badge" value="${esc(ed?.badge || '')}" placeholder="Badge (FREE, NEW, LIVE)" class="glass-input px-3.5 py-2.5 rounded-xl text-xs" />
+              <input id="ab-price" value="${esc(ed?.priceLabel || '')}" placeholder="Price Label (FREE / ₹499)" class="glass-input px-3.5 py-2.5 rounded-xl text-xs" />
+              <input id="ab-desc" value="${esc(ed?.description || '')}" placeholder="Short Description *" class="glass-input px-3.5 py-2.5 rounded-xl text-xs sm:col-span-2" />
+              <div class="sm:col-span-2 space-y-2">
+                <div class="flex gap-2">
+                  <input id="ab-thumb" value="${esc(ed?.thumbnail || '')}" placeholder="Batch Thumbnail URL or Pick from Gallery" class="glass-input flex-1 px-3.5 py-2.5 rounded-xl text-xs" />
+                  <label class="px-3.5 py-2.5 rounded-xl glass text-xs font-bold cursor-pointer shrink-0"><i class="fa-solid fa-image mr-1 text-indigo-500"></i>Gallery<input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this,'ab-thumb','ab-thumb-prev')" /></label>
+                </div>
+                <img id="ab-thumb-prev" src="${esc(ed?.thumbnail || '')}" class="${ed?.thumbnail ? '' : 'hidden'} h-28 rounded-xl object-cover border border-white/15" />
+              </div>
+              <label class="flex items-center gap-2 text-xs font-bold sm:col-span-2"><input id="ab-featured" type="checkbox" ${ed ? (ed.featured !== false ? 'checked' : '') : 'checked'} class="accent-indigo-500" /> Feature on Home Screen</label>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">${ed ? 'Update Batch' : '+ Publish Batch'}</button>
+          </form>
+          <div class="space-y-2">
+            ${state.batches.map(b => `<div class="glass rounded-2xl p-3 flex items-center justify-between gap-3"><div class="flex items-center gap-3 min-w-0">${b.thumbnail ? `<img src="${esc(b.thumbnail)}" class="w-14 aspect-video rounded-lg object-cover shrink-0" />` : `<div class="w-14 aspect-video rounded-lg bg-indigo-600/30 flex items-center justify-center text-xs font-bold shrink-0">π</div>`}<div class="min-w-0"><p class="text-xs font-bold truncate">${esc(b.title)}</p><p class="text-[11px] text-slate-400">${esc(b.subject)} • ${esc(b.teacher)}</p></div></div><div class="flex gap-1.5 shrink-0"><button type="button" onclick="adminStartEdit('batches','${esc(b.id)}')" class="px-3 py-1.5 rounded-xl bg-indigo-500/15 text-indigo-500 text-xs font-bold">Edit</button><button type="button" onclick="adminDelete('batches','${esc(b.id)}','Batch')" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-500 text-xs font-bold">Delete</button></div></div>`).join('')}
+          </div>`;
+      } else if (tab === 'lectures') {
+        const ed = state.editingId ? state.lectures.find(l => l.id === state.editingId) : null;
+        ws.innerHTML = `
+          <form onsubmit="adminSaveLecture(event)" novalidate class="glass-strong rounded-3xl p-4 space-y-3">
+            <div class="flex items-center justify-between"><h3 class="text-sm font-extrabold">${ed ? 'Edit Lecture' : 'Add Lecture / Live Class'}</h3>${ed ? `<button type="button" onclick="adminCancelEdit()" class="text-xs text-rose-500 font-bold">Cancel Edit</button>` : ''}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <select id="al-batch" class="glass-input px-3.5 py-2.5 rounded-xl text-xs">${state.batches.map(b => `<option value="${esc(b.id)}" ${ed?.batchId === b.id ? 'selected' : ''}>${esc(b.title)}</option>`).join('')}</select>
+              <input id="al-title" value="${esc(ed?.title || '')}" placeholder="Lecture Title *" class="glass-input px-3.5 py-2.5 rounded-xl text-xs" />
+              <input id="al-subject" value="${esc(ed?.subject || '')}" placeholder="Subject / Chapter" class="glass-input px-3.5 py-2.5 rounded-xl text-xs" />
+              <input id="al-url" value="${esc(ed?.videoUrl || '')}" placeholder="YouTube URL / ID or Direct .mp4 *" class="glass-input px-3.5 py-2.5 rounded-xl text-xs" />
+              <input id="al-dur" value="${esc(ed?.duration || '')}" placeholder="Duration (e.g. 42:15)" class="glass-input px-3.5 py-2.5 rounded-xl text-xs" />
+              <select id="al-type" class="glass-input px-3.5 py-2.5 rounded-xl text-xs"><option ${ed?.type === 'Recorded' ? 'selected' : ''}>Recorded</option><option ${ed?.type === 'Live Now' ? 'selected' : ''}>Live Now</option><option ${ed?.type === 'Upcoming Live' ? 'selected' : ''}>Upcoming Live</option></select>
+              <input id="al-pdf" value="${esc(ed?.pdfUrl || '')}" placeholder="Attached PDF URL (optional)" class="glass-input px-3.5 py-2.5 rounded-xl text-xs sm:col-span-2" />
+              <div class="sm:col-span-2 flex gap-2">
+                <input id="al-thumb" value="${esc(ed?.thumbnail || '')}" placeholder="Optional Thumbnail URL (auto-fetches YouTube thumb if blank)" class="glass-input flex-1 px-3.5 py-2.5 rounded-xl text-xs" />
+                <label class="px-3.5 py-2.5 rounded-xl glass text-xs font-bold cursor-pointer shrink-0">Gallery<input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this,'al-thumb','al-thumb-prev')" /></label>
+              </div>
+              <img id="al-thumb-prev" src="${esc(ed?.thumbnail || '')}" class="${ed?.thumbnail ? '' : 'hidden'} h-24 rounded-xl object-cover" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">${ed ? 'Update Lecture' : '+ Publish Lecture'}</button>
+          </form>
+          <div class="space-y-2">
+            ${state.lectures.map(l => `<div class="glass rounded-2xl p-3 flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-bold truncate">${esc(l.title)}</p><p class="text-[11px] text-slate-400">${esc(l.type)} • ${esc(l.subject)}</p></div><div class="flex gap-1.5 shrink-0"><button type="button" onclick="adminStartEdit('lectures','${esc(l.id)}')" class="px-3 py-1.5 rounded-xl bg-indigo-500/15 text-indigo-500 text-xs font-bold">Edit</button><button type="button" onclick="adminDelete('lectures','${esc(l.id)}','Lecture')" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-500 text-xs font-bold">Delete</button></div></div>`).join('')}
+          </div>`;
+      } else if (tab === 'banners') {
+        const ed = state.editingId ? state.banners.find(b => b.id === state.editingId) : null;
+        ws.innerHTML = `
+          <form onsubmit="adminSaveBanner(event)" novalidate class="glass-strong rounded-3xl p-4 space-y-3">
+            <div class="flex items-center justify-between"><h3 class="text-sm font-extrabold">${ed ? 'Edit Banner' : 'Add Banner'}</h3>${ed ? `<button type="button" onclick="adminCancelEdit()" class="text-xs text-rose-500 font-bold">Cancel Edit</button>` : ''}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="abn-title" value="${esc(ed?.title || '')}" placeholder="Banner Title *" class="glass-input px-3.5 py-2.5 rounded-xl text-xs" />
+              <input id="abn-badge" value="${esc(ed?.badge || '')}" placeholder="Badge" class="glass-input px-3.5 py-2.5 rounded-xl text-xs" />
+              <input id="abn-sub" value="${esc(ed?.subtitle || '')}" placeholder="Subtitle *" class="glass-input px-3.5 py-2.5 rounded-xl text-xs sm:col-span-2" />
+              <select id="abn-batch" class="glass-input px-3.5 py-2.5 rounded-xl text-xs"><option value="">No Target Batch</option>${state.batches.map(b => `<option value="${esc(b.id)}" ${ed?.targetBatchId === b.id ? 'selected' : ''}>${esc(b.title)}</option>`).join('')}</select>
+              <div class="flex gap-2">
+                <input id="abn-img" value="${esc(ed?.image || '')}" placeholder="Banner Image URL" class="glass-input flex-1 px-3.5 py-2.5 rounded-xl text-xs" />
+                <label class="px-3.5 py-2.5 rounded-xl glass text-xs font-bold cursor-pointer shrink-0">Gallery<input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this,'abn-img','abn-img-prev')" /></label>
+              </div>
+              <img id="abn-img-prev" src="${esc(ed?.image || '')}" class="${ed?.image ? '' : 'hidden'} h-24 rounded-xl object-cover" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">${ed ? 'Update Banner' : '+ Add Banner'}</button>
+          </form>
+          <div class="space-y-2">${state.banners.map(b => `<div class="glass rounded-2xl p-3 flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-bold truncate">${esc(b.title)}</p></div><div class="flex gap-1.5 shrink-0"><button type="button" onclick="adminStartEdit('banners','${esc(b.id)}')" class="px-3 py-1.5 rounded-xl bg-indigo-500/15 text-indigo-500 text-xs font-bold">Edit</button><button type="button" onclick="adminDelete('banners','${esc(b.id)}','Banner')" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-500 text-xs font-bold">Delete</button></div></div>`).join('')}</div>`;
+      } else if (tab === 'notes') {
+        const ed = state.editingId ? state.notes.find(n => n.id === state.editingId) : null;
+        ws.innerHTML = `
+          <form onsubmit="adminSaveNote(event)" novalidate class="glass-strong rounded-3xl p-4 space-y-3">
+            <div class="flex items-center justify-between"><h3 class="text-sm font-extrabold">${ed ? 'Edit PDF Note' : 'Add PDF Note'}</h3>${ed ? `<button type="button" onclick="adminCancelEdit()" class="text-xs text-rose-500 font-bold">Cancel Edit</button>` : ''}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="an-title" value="${esc(ed?.title || '')}" placeholder="Note Title *" class="glass-input px-3.5 py-2.5 rounded-xl text-xs" />
+              <select id="an-batch" class="glass-input px-3.5 py-2.5 rounded-xl text-xs">${state.batches.map(b => `<option value="${esc(b.id)}" ${ed?.batchId === b.id ? 'selected' : ''}>${esc(b.title)}</option>`).join('')}</select>
+              <input id="an-chapter" value="${esc(ed?.chapter || '')}" placeholder="Chapter Name" class="glass-input px-3.5 py-2.5 rounded-xl text-xs" />
+              <input id="an-url" value="${esc(ed?.url || '')}" placeholder="PDF / Google Drive URL *" class="glass-input px-3.5 py-2.5 rounded-xl text-xs" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">${ed ? 'Update Note' : '+ Save PDF Note'}</button>
+          </form>
+          <div class="space-y-2">${state.notes.map(n => `<div class="glass rounded-2xl p-3 flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-bold truncate">${esc(n.title)}</p></div><div class="flex gap-1.5 shrink-0"><button type="button" onclick="adminStartEdit('notes','${esc(n.id)}')" class="px-3 py-1.5 rounded-xl bg-indigo-500/15 text-indigo-500 text-xs font-bold">Edit</button><button type="button" onclick="adminDelete('notes','${esc(n.id)}','Note')" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-500 text-xs font-bold">Delete</button></div></div>`).join('')}</div>`;
+      } else if (tab === 'announcements') {
+        const ed = state.editingId ? state.announcements.find(a => a.id === state.editingId) : null;
+        ws.innerHTML = `
+          <form onsubmit="adminSaveAnnouncement(event)" novalidate class="glass-strong rounded-3xl p-4 space-y-3">
+            <div class="flex items-center justify-between"><h3 class="text-sm font-extrabold">${ed ? 'Edit Notice' : 'Post Notice'}</h3>${ed ? `<button type="button" onclick="adminCancelEdit()" class="text-xs text-rose-500 font-bold">Cancel Edit</button>` : ''}</div>
+            <input id="aa-title" value="${esc(ed?.title || '')}" placeholder="Notice Title *" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-xs" />
+            <textarea id="aa-body" rows="2" placeholder="Notice Message *" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-xs">${esc(ed?.body || '')}</textarea>
+            <label class="flex items-center gap-2 text-xs font-bold"><input id="aa-pin" type="checkbox" ${ed?.pinned ? 'checked' : ''} class="accent-indigo-500" /> Pin to Top of Home</label>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">${ed ? 'Update Notice' : '+ Publish Notice'}</button>
+          </form>
+          <div class="space-y-2">${state.announcements.map(a => `<div class="glass rounded-2xl p-3 flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-bold truncate">${a.pinned ? '📌 ' : ''}${esc(a.title)}</p></div><div class="flex gap-1.5 shrink-0"><button type="button" onclick="adminStartEdit('announcements','${esc(a.id)}')" class="px-3 py-1.5 rounded-xl bg-indigo-500/15 text-indigo-500 text-xs font-bold">Edit</button><button type="button" onclick="adminDelete('announcements','${esc(a.id)}','Notice')" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-500 text-xs font-bold">Delete</button></div></div>`).join('')}</div>`;
+      } else if (tab === 'quizzes') {
+        const ed = state.editingId ? state.quizzes.find(q => q.id === state.editingId) : null;
+        const eq = state.editingQuizQIdx !== null ? state.quizBuilderQuestions[state.editingQuizQIdx] : null;
+        ws.innerHTML = `
+          <form onsubmit="adminSaveQuiz(event)" novalidate class="glass-strong rounded-3xl p-4 space-y-3">
+            <div class="flex items-center justify-between"><h3 class="text-sm font-extrabold">${ed ? 'Edit Quiz' : 'Create Quiz'}</h3>${ed ? `<button type="button" onclick="adminCancelEdit()" class="text-xs text-rose-500 font-bold">Cancel Edit</button>` : ''}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="aq-title" value="${esc(ed?.title || '')}" placeholder="Quiz Title *" class="glass-input px-3.5 py-2.5 rounded-xl text-xs" />
+              <select id="aq-subject" class="glass-input px-3.5 py-2.5 rounded-xl text-xs">${SUBJECTS.slice(1).map(s => `<option ${ed?.subject === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+              <input id="aq-time" type="number" value="${esc(ed?.timeLimit || 10)}" placeholder="Time (mins)" class="glass-input px-3.5 py-2.5 rounded-xl text-xs" />
+              <input id="aq-xp" type="number" value="${esc(ed?.xpReward || 50)}" placeholder="XP Reward" class="glass-input px-3.5 py-2.5 rounded-xl text-xs" />
+            </div>
+            <div class="glass rounded-2xl p-3 space-y-2">
+              <h4 class="text-xs font-extrabold text-indigo-500">Question Builder (${state.quizBuilderQuestions.length} Added)</h4>
+              <input id="qb-q" value="${esc(eq?.q || '')}" placeholder="Question" class="glass-input w-full px-3 py-2 rounded-xl text-xs" />
+              <div class="grid grid-cols-2 gap-2">
+                <input id="qb-o0" value="${esc(eq?.options?.[0] || '')}" placeholder="Option A" class="glass-input px-3 py-2 rounded-xl text-xs" />
+                <input id="qb-o1" value="${esc(eq?.options?.[1] || '')}" placeholder="Option B" class="glass-input px-3 py-2 rounded-xl text-xs" />
+                <input id="qb-o2" value="${esc(eq?.options?.[2] || '')}" placeholder="Option C" class="glass-input px-3 py-2 rounded-xl text-xs" />
+                <input id="qb-o3" value="${esc(eq?.options?.[3] || '')}" placeholder="Option D" class="glass-input px-3 py-2 rounded-xl text-xs" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <select id="qb-ans" class="glass-input px-3 py-2 rounded-xl text-xs"><option value="0" ${eq?.ans === 0 ? 'selected' : ''}>Correct: A</option><option value="1" ${eq?.ans === 1 ? 'selected' : ''}>Correct: B</option><option value="2" ${eq?.ans === 2 ? 'selected' : ''}>Correct: C</option><option value="3" ${eq?.ans === 3 ? 'selected' : ''}>Correct: D</option></select>
+                <input id="qb-exp" value="${esc(eq?.exp || '')}" placeholder="Explanation" class="glass-input px-3 py-2 rounded-xl text-xs" />
+              </div>
+              <button type="button" onclick="adminAddBuilderQuestion()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">${eq ? 'Update Question' : '+ Add Question'}</button>
+              <div class="space-y-1">${state.quizBuilderQuestions.map((q, idx) => `<div class="glass-strong rounded-xl px-3 py-2 flex justify-between text-xs"><span class="truncate">${idx + 1}. ${esc(q.q)}</span><div class="flex gap-2"><button type="button" onclick="state.editingQuizQIdx=${idx};renderAdminWorkspace()" class="text-indigo-500 font-bold">Edit</button><button type="button" onclick="state.quizBuilderQuestions.splice(${idx},1);renderAdminWorkspace()" class="text-rose-500 font-bold">Del</button></div></div>`).join('')}</div>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">${ed ? 'Update Quiz' : '+ Publish Quiz'}</button>
+          </form>
+          <div class="space-y-2">${state.quizzes.map(q => `<div class="glass rounded-2xl p-3 flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-bold truncate">${esc(q.title)}</p></div><div class="flex gap-1.5 shrink-0"><button type="button" onclick="adminStartEdit('quizzes','${esc(q.id)}')" class="px-3 py-1.5 rounded-xl bg-indigo-500/15 text-indigo-500 text-xs font-bold">Edit</button><button type="button" onclick="adminDelete('quizzes','${esc(q.id)}','Quiz')" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-500 text-xs font-bold">Delete</button></div></div>`).join('')}</div>`;
+      } else if (tab === 'settings') {
+        ws.innerHTML = `
+          <form onsubmit="adminSaveSettings(event)" novalidate class="glass-strong rounded-3xl p-4 space-y-3">
+            <h3 class="text-sm font-extrabold">App Settings</h3>
+            <input id="as-brand" value="${esc(state.settings.brandName)}" placeholder="Brand Name" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-xs" />
+            <input id="as-admins" value="${esc((state.settings.adminEmails || []).join(', '))}" placeholder="Admin Gmail Whitelist (comma separated)" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-xs" />
+            <input id="as-proxy" value="${esc(state.settings.aiProxyUrl || '')}" placeholder="Cloudflare AI Proxy URL (optional)" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-xs" />
+            <input id="as-gemkey" value="${esc(state.settings.geminiApiKey || '')}" placeholder="Gemini API Key (optional for GitHub Pages)" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-xs" />
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Save Settings</button>
+          </form>
+          <div class="glass-strong rounded-3xl p-4 space-y-2">
+            <h3 class="text-sm font-extrabold">GitHub & Firebase Live Deployment Guide (Hindi + English)</h3>
+            <ul class="text-xs text-slate-500 dark:text-slate-300 space-y-1.5 list-disc pl-4">
+              <li><code>index.html</code> में ऊपर <code>STUDYPI_CONFIG.firebaseConfig</code> के अंदर अपनी Firebase Web App keys पेस्ट करें।</li>
+              <li>Firebase Console → <strong>Authentication → Sign-in method</strong> में जाकर <strong>Email/Password</strong> को <strong>Enable (ON)</strong> करें।</li>
+              <li>Firebase Console → <strong>Authentication → Settings → Authorized domains</strong> में अपना GitHub Pages / Netlify डोमेन जोड़ें।</li>
+            </ul>
+          </div>
+          <div class="glass-strong rounded-3xl p-4 space-y-3">
+            <h3 class="text-sm font-extrabold">Backup & Restore (JSON)</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" onclick="exportAllDataJSON()" class="glass py-3 rounded-xl text-xs font-bold"><i class="fa-solid fa-download mr-1.5 text-indigo-500"></i>Export JSON</button>
+              <label class="glass py-3 rounded-xl text-xs font-bold text-center cursor-pointer"><i class="fa-solid fa-upload mr-1.5 text-emerald-500"></i>Import JSON<input type="file" accept=".json" class="hidden" onchange="importAllDataJSON(this)" /></label>
+            </div>
+          </div>`;
+      }
+    }
+
+    // --- ADMIN SAVE HANDLERS ---
+    window.adminSaveBatch = async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('ab-title').value.trim(), teacher = document.getElementById('ab-teacher').value.trim(), desc = document.getElementById('ab-desc').value.trim();
+      if (!title || !teacher) { showToast('Title & Teacher are required', 'error'); return; }
+      const id = state.editingId || 'bat_' + Date.now();
+      const obj = { id, title, subject: document.getElementById('ab-subject').value, target: document.getElementById('ab-target').value.trim(), teacher, badge: document.getElementById('ab-badge').value.trim(), priceLabel: document.getElementById('ab-price').value.trim(), description: desc, thumbnail: document.getElementById('ab-thumb').value.trim(), featured: document.getElementById('ab-featured').checked };
+      const idx = state.batches.findIndex(x => x.id === id);
+      if (idx > -1) state.batches[idx] = obj; else state.batches.unshift(obj);
+      await savePublicDoc('batches', id, obj); state.editingId = null; renderAll(); showToast('Batch saved!');
+    };
+    window.adminSaveLecture = async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('al-title').value.trim(), videoUrl = document.getElementById('al-url').value.trim();
+      if (!title || !videoUrl) { showToast('Title & Video URL are required', 'error'); return; }
+      const id = state.editingId || 'lec_' + Date.now(), batchId = document.getElementById('al-batch').value;
+      const b = state.batches.find(x => x.id === batchId);
+      const obj = { id, batchId, title, subject: document.getElementById('al-subject').value.trim() || b?.subject || 'General', videoUrl, duration: document.getElementById('al-dur').value.trim(), type: document.getElementById('al-type').value, pdfUrl: document.getElementById('al-pdf').value.trim(), thumbnail: document.getElementById('al-thumb').value.trim() };
+      const idx = state.lectures.findIndex(x => x.id === id);
+      if (idx > -1) state.lectures[idx] = obj; else state.lectures.unshift(obj);
+      await savePublicDoc('lectures', id, obj); state.editingId = null; renderAll(); showToast('Lecture saved!');
+    };
+    window.adminSaveBanner = async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('abn-title').value.trim(), subtitle = document.getElementById('abn-sub').value.trim();
+      if (!title) { showToast('Banner title required', 'error'); return; }
+      const id = state.editingId || 'ban_' + Date.now();
+      const obj = { id, title, badge: document.getElementById('abn-badge').value.trim(), subtitle, targetBatchId: document.getElementById('abn-batch').value, image: document.getElementById('abn-img').value.trim(), gradient: 'from-indigo-600 via-purple-600 to-pink-600' };
+      const idx = state.banners.findIndex(x => x.id === id);
+      if (idx > -1) state.banners[idx] = obj; else state.banners.unshift(obj);
+      await savePublicDoc('banners', id, obj); state.editingId = null; renderAll(); showToast('Banner saved!');
+    };
+    window.adminSaveNote = async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('an-title').value.trim(), url = document.getElementById('an-url').value.trim();
+      if (!title || !url) { showToast('Title & PDF URL required', 'error'); return; }
+      const id = state.editingId || 'note_' + Date.now(), batchId = document.getElementById('an-batch').value;
+      const b = state.batches.find(x => x.id === batchId);
+      const obj = { id, batchId, subject: b?.subject || 'General', title, chapter: document.getElementById('an-chapter').value.trim(), url };
+      const idx = state.notes.findIndex(x => x.id === id);
+      if (idx > -1) state.notes[idx] = obj; else state.notes.unshift(obj);
+      await savePublicDoc('notes', id, obj); state.editingId = null; renderAll(); showToast('PDF Note saved!');
+    };
+    window.adminSaveAnnouncement = async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('aa-title').value.trim(), body = document.getElementById('aa-body').value.trim();
+      if (!title || !body) { showToast('Title & Message required', 'error'); return; }
+      const id = state.editingId || 'ann_' + Date.now();
+      const obj = { id, title, body, tag: 'Notice', pinned: document.getElementById('aa-pin').checked, date: new Date().toLocaleDateString() };
+      const idx = state.announcements.findIndex(x => x.id === id);
+      if (idx > -1) state.announcements[idx] = obj; else state.announcements.unshift(obj);
+      await savePublicDoc('announcements', id, obj); state.editingId = null; renderAll(); showToast('Notice saved!');
+    };
+    window.adminAddBuilderQuestion = () => {
+      const q = document.getElementById('qb-q').value.trim();
+      const opts = [0, 1, 2, 3].map(i => document.getElementById(`qb-o${i}`).value.trim());
+      if (!q || opts.some(o => !o)) { showToast('Fill question and all 4 options', 'error'); return; }
+      const item = { q, options: opts, ans: Number(document.getElementById('qb-ans').value), exp: document.getElementById('qb-exp').value.trim() };
+      if (state.editingQuizQIdx !== null) { state.quizBuilderQuestions[state.editingQuizQIdx] = item; state.editingQuizQIdx = null; }
+      else state.quizBuilderQuestions.push(item);
+      renderAdminWorkspace();
+    };
+    window.adminSaveQuiz = async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('aq-title').value.trim();
+      if (!title || !state.quizBuilderQuestions.length) { showToast('Add title & at least 1 question', 'error'); return; }
+      const id = state.editingId || 'quiz_' + Date.now();
+      const obj = { id, title, subject: document.getElementById('aq-subject').value, timeLimit: Number(document.getElementById('aq-time').value) || 10, xpReward: Number(document.getElementById('aq-xp').value) || 50, questions: [...state.quizBuilderQuestions] };
+      const idx = state.quizzes.findIndex(x => x.id === id);
+      if (idx > -1) state.quizzes[idx] = obj; else state.quizzes.unshift(obj);
+      await savePublicDoc('quizzes', id, obj); state.editingId = null; state.quizBuilderQuestions = []; renderAll(); showToast('Quiz saved!');
+    };
+    window.adminSaveSettings = async (e) => {
+      e.preventDefault();
+      state.settings.brandName = document.getElementById('as-brand').value.trim() || 'Studyπ';
+      state.settings.adminEmails = document.getElementById('as-admins').value.split(',').map(x => x.trim()).filter(Boolean);
+      state.settings.aiProxyUrl = document.getElementById('as-proxy').value.trim();
+      state.settings.geminiApiKey = document.getElementById('as-gemkey').value.trim();
+      await saveSettingsDoc(); renderAll(); showToast('Settings saved!');
+    };
+    window.exportAllDataJSON = () => {
+      const blob = new Blob([JSON.stringify({ settings: state.settings, batches: state.batches, lectures: state.lectures, banners: state.banners, notes: state.notes, announcements: state.announcements, quizzes: state.quizzes }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `studypi-backup-${Date.now()}.json`; a.click(); showToast('Backup exported!');
+    };
+    window.importAllDataJSON = (input) => {
+      const file = input.files?.[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = async (ev) => {
+        try {
+          const p = JSON.parse(ev.target.result);
+          for (const col of ['batches', 'lectures', 'banners', 'notes', 'announcements', 'quizzes']) {
+            if (Array.isArray(p[col])) { state[col] = p[col]; for (const item of p[col]) await savePublicDoc(col, item.id, item); }
+          }
+          if (p.settings) { state.settings = { ...state.settings, ...p.settings }; await saveSettingsDoc(); }
+          renderAll(); showToast('Backup imported!');
+        } catch (err) { showToast('Invalid JSON file', 'error'); }
+      };
+      r.readAsText(file);
+    };
+
+    window.state = state;
+    window.renderAdminWorkspace = renderAdminWorkspace;
+
+    // ==================== BOOTSTRAP ====================
+    function boot() {
+      bindCoreUIEvents();
+      idbGet('studypi_theme').then(t => {
+        if (t === 'light') {
+          document.documentElement.classList.remove('dark');
+          document.getElementById('theme-icon').className = 'fa-solid fa-moon text-sm';
+        }
+      });
+      initBackendAsync();
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+  </script>
+</body>
+</html>
